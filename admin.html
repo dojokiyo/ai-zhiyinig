@@ -36,8 +36,8 @@ article{border-left:4px solid #4780ee;background:#f1f6ff;padding:14px;margin-top
 <label>密码<input id="pw" type="password" autocomplete="current-password" required></label>
 <button id="submitBtn">登录并查看活动</button>
 </form>
-<div id="panel" hidden><h1 id="who"></h1><small>云端活动 · 只读</small><div id="list"></div><h3>元旦手作 · 云端模拟审核</h3><small>仅测试店主流程，未连接顾客报名页</small>
-<div id="queue" aria-live="polite"></div>
+<div id="panel" hidden><h1 id="who"></h1><small>云端活动 · 只读</small><div id="list"></div><h3>元旦手作 · 云端模拟审核</h3><small>仅供虚拟测试 · 先读取余位，再邀请小林家长</small>
+<div id="invite"></div><div id="queue" aria-live="polite"></div>
 <button id="refresh">读取报名与余位</button>
 <button id="logout">退出登录</button></div>
 <div role="status" id="msg"></div>
@@ -55,7 +55,7 @@ async function api(path,body){
  return res.status===204?null:res.json()
 }
 function clearView(){
- $('queue').replaceChildren();$('refresh').disabled=false;clearTimeout(timer);token='';$('pw').value='';$('who').textContent='';$('list').replaceChildren();$('panel').hidden=true;$('login').hidden=false
+ $('invite').replaceChildren();$('queue').replaceChildren();$('refresh').disabled=false;clearTimeout(timer);token='';$('pw').value='';$('who').textContent='';$('list').replaceChildren();$('panel').hidden=true;$('login').hidden=false
 }
 function exitSession(){
  if(token)api('/auth/v1/logout?scope=local',{}).catch(()=>{});
@@ -96,23 +96,33 @@ async function review(action='list',id=null){
  btn.disabled=true;box.textContent='正在同步…';
  try{
  let note='';
- if(action==='signup'){
- const result=await api('/rest/v1/rpc/zy_demo_signup',{p_children:1,p_adults:1});
- if(session!==token)return;
- note=result.message;action='list'
- }
- const data=await api('/rest/v1/rpc/zy_demo_review',{p_action:action,p_id:id});
+ const data=await api('/rest/v1/rpc/zy_mobile_review',{p_action:action,p_id:id});
  if(session!==token)return;
  box.textContent=(note?note+' · ':'')+'剩余 '+data.remaining+' 个儿童名额';
  function add(parent,label,run){
  const b=document.createElement('button');b.textContent=label;b.onclick=run;parent.append(b)
  }
  if(!data.items.length)box.append(' · 暂无申请');
- if(data.remaining>0&&!data.items.some(x=>['approved','pending'].includes(x.status)))
- add(box,'模拟报名 · 1 名儿童和 1 位家长',()=>review('signup'));
+ const host=$('invite');
+ if(data.remaining>0&&!data.items.some(x=>x.name==='小林家长（模拟）'&&['approved','pending'].includes(x.status))){
+ if(!host.childElementCount)add(host,'生成手机测试邀请',async()=>{
+ if(!confirm('新邀请会替换旧链接。仅发给自己的测试设备，继续吗？'))return;
+ host.firstChild.disabled=true;
+ try{
+ const code=await api('/rest/v1/rpc/zy_trial_invite',{});
+ if(token!==session)return;
+ const url=new URL('trial.html',location.href);url.hash=code;
+ const input=document.createElement('input');input.readOnly=true;input.value=url.href;
+ host.textContent='30 分钟内提交 · 提交后原链接可查 24 小时。请勿公开或截图链接。';
+ host.append(input);
+ add(host,'复制邀请链接',async()=>{try{await navigator.clipboard.writeText(url.href);$('msg').textContent='已复制，请在测试手机上打开。'}catch{input.select();$('msg').textContent='请手动复制选中的链接。'}});
+ add(host,'重新生成邀请',()=>{host.replaceChildren();review()})
+ }catch{if(session===token){host.replaceChildren();$('msg').textContent='生成失败，请重新读取报名与余位。'}}
+ })
+ }else host.replaceChildren();
  for(const x of data.items){
  const line=document.createElement('article');
- line.textContent='小美家长（模拟） · '+x.source+'\n儿童 '+x.kids+' 名 · 家长 '+x.adults+' 位 · '+({approved:'已通过',pending:'待审核',rejected:'已拒绝',cancelled:'已取消'}[x.status]||'未知');
+ line.textContent=x.name+' · '+x.source+'\n儿童 '+x.kids+' 名 · 家长 '+x.adults+' 位 · '+({approved:'已通过',pending:'待审核',rejected:'已拒绝',cancelled:'已取消'}[x.status]||'未知');
  if(x.status==='pending'){
  for(const k of ['approved','rejected'])if(k!=='approved'||x.kids<=data.remaining)add(line,words[k],()=>review(k,x.id));
  }
