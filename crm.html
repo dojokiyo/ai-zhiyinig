@@ -6,12 +6,12 @@
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.box,.stats button,dialog{background:#fffef9;border:1px solid #e6e3d6;border-radius:14px;padding:19px;text-align:left;color:inherit}.stats b{display:block;font: bold 32px Georgia;margin-top:6px}.box{margin-top:18px}.split{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.split>*{min-width:0}.track{height:8px;background:#efeee5;border-radius:6px;margin:7px 0 16px}.track div{height:100%;background:#28806a;border-radius:6px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}td,th{padding:13px 9px;border-bottom:1px solid #eeeade}th{color:#708078;font-weight:500}td button,.green{background:#125349;color:white;border:none}em{font-style:normal;background:#e5f1e9;color:#216353;padding:4px 8px;border-radius:6px;margin-right:4px;font-size:13px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}input{min-width:0;max-width:100%}dialog{width:min(92%,440px);padding:26px}dialog::backdrop{background:#072e2888}label{display:block;margin:15px 0}label input,label select{display:block;width:100%}footer{margin:24px 0;color:#67786e;font-size:13px}
 @media(max-width:1050px){.split{display:block}.hero svg{opacity:.45}aside{width:180px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:800px){body{display:block}aside{width:100%;min-height:0;padding:14px}aside h2{display:inline;margin-right:12px}nav,.links{display:flex;overflow:auto;margin:6px 0;white-space:nowrap}nav button,aside a{width:auto;padding:7px 10px;margin:0}.tile{height:8px;margin:10px 0}main{padding:20px 4%}.hero svg{display:none}.hero,.box,.stats button{padding:16px}.hero h2,h1{font-size:22px}.stats{gap:9px}}
-</style>
-<aside><h2>南珍茶楼</h2><small>AI 智营　/　V4.0</small><div class=tile></div><nav id=menu></nav><small>原有工作台 · 独立数据</small><div class=links><a href="admin.html?v=3.2">云端报名审核 ↗</a><a href="signup.html">活动报名演示 ↗</a><a href="index.html?v=2.0">营销与客服 ↗</a></div></aside>
+.desk{display:grid;grid-template-columns:1fr 1.45fr 1.25fr;gap:12px}.desk>*{min-width:0}.desk h3{margin-bottom:16px}.desk button{margin:4px 0}.person{display:block;text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picked{background:#e3f0e8;border-color:#24836d}.bubble{background:#f4efe3;padding:13px;border-radius:3px 16px 16px;margin:4px 12% 18px 0}.mine{margin:4px 0 18px 12%;background:#d7ebe1;border-radius:16px 3px 16px 16px}.desk textarea{width:100%;min-height:150px;border:1px solid #d6d8ca;background:#fffdf7;color:inherit;font:inherit;padding:9px;border-radius:10px}.desk em{display:inline-block;margin-bottom:6px} @media(max-width:1100px){.desk{grid-template-columns:1fr 1.5fr}.desk>div:last-child{grid-column:1/-1}}@media(max-width:690px){.desk{display:block}#people{max-height:180px;overflow:auto}} </style>
+<aside><h2>南珍茶楼</h2><small>AI 智营　/　V4.1</small><div class=tile></div><nav id=menu></nav><small>原有工作台 · 独立数据</small><div class=links><a href="admin.html?v=3.2">云端报名审核 ↗</a><a href="signup.html">活动报名演示 ↗</a><a href="index.html?v=2.0">营销与客服 ↗</a></div></aside>
 <main><header><h1 id=title></h1><span>本机演示 · 请勿填写真实资料</span></header><div id=view></div><footer>南珍茶楼 · 海口　/　仅使用虚拟档案，未连接企业微信及收银系统。负责人筛选仅用于演示。</footer></main>
 <dialog id=detail><form id=edit><div class=line><h2 id=person></h2><button type=button onclick="$('detail').close()">关闭</button></div><p id=info></p><label>负责人<select id=staff></select></label><label>兴趣标签（用逗号分隔）<input id=tags maxlength=80></label><label>下一步跟进<input id=task required maxlength=80></label><label>跟进日期<input id=due type=date required></label><label>任务状态<select id=state><option>待跟进</option><option>已完成</option></select></label><button class=green>保存到本机</button></form></dialog>
 <script>
-const $=id=>document.getElementById(id),key='nzCrmDemo4',team=['小豪','阿珍','小林'],pages=['经营总览','客户档案','跟进任务','标签管理','团队看板'];
+const $=id=>document.getElementById(id),key='nzCrmDemo4',team=['小豪','阿珍','小林'],pages=['经营总览','客户档案','跟进任务','标签管理','团队看板','会话中心'];
 function date(n=0){let d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 let rows=['陈女士|小红书|亲子,非遗|确认周末活动意向','王先生|到店|商务宴请|回复包厢咨询','林女士|抖音|非遗,下午茶|回访手作体验','张先生|视频号||整理兴趣标签','周女士|小红书|亲子,早茶|确认家庭聚餐需求','李先生|到店|早茶|记录用餐反馈','吴女士|抖音||整理咨询记录','刘先生|转介绍|商务宴请,下午茶|确认到店人数'].map((s,i)=>{let [name,source,tags,task]=s.split('|');return {name,source,tags,task,staff:team[i%3],due:date([-1,0,0,0,1,2,3,4][i]),state:i===5?'已完成':'待跟进'}})
 try{rows=JSON.parse(localStorage.getItem(key))||rows}catch{}
@@ -25,8 +25,9 @@ function go(n,m='',o='',t=''){page=n;mode=m;owner=o;tag=t;query='';render()}
 function render(){
  $('title').textContent=pages[page];$('menu').innerHTML=pages.map((x,i)=>'<button class="'+(i===page?'on':'')+'" onclick="go('+i+','+(i===2?"\'待跟进\'":"\'\'")+')">0'+(i+1)+'　'+x+'</button>').join('');
  let due=rows.filter(urgent),free=rows.filter(r=>!r.tags).length;
+ if(page===5){inbox();return}
  if(!page){
- $('view').innerHTML=`<div class=hero><h2>今天有 ${due.length} 位客户需要跟进</h2><p>${date()}　·　含 ${due.filter(r=>r.due<date()).length} 项逾期任务</p><button onclick="go(2,'到期')">查看到期任务　→</button>
+ $('view').innerHTML=`<div class=hero><h2>今天有 ${due.length} 位客户需要跟进</h2><p>${date()}　·　含 ${due.filter(r=>r.due<date()).length} 项逾期任务</p><button onclick="go(2,'到期')">查看到期任务　→</button> <button onclick="go(5)">会话中心</button>
  <svg viewBox="0 0 260 180" aria-hidden="true"><circle cx="145" cy="108" r="83" fill="#dfab5c"/><path d="M250 0Q145 0 120 51L170 31L146 55L228 15Q176 49 196 106L218 42L225 79L254 8" fill="#083e35"/><g stroke="#103f35" stroke-width="4" fill="#ffedc4"><ellipse cx="120" cy="151" rx="107" ry="15"/><path d="M188 91C260 62 241 137 167 134L179 119Q226 107 187 105ZM43 85Q64 219 199 85Z"/><ellipse cx="121" cy="85" rx="78" ry="15"/></g><ellipse cx="120" cy="87" rx="65" ry="9" fill="#a05530"/><path d="M83 62Q64 48 87 30M111 60Q98 40 120 22" fill="none" stroke="#fff3d3" stroke-width="4"/></svg></div>
  <div class=stats>${[['客户总数',rows.length,''],['到期待办',due.length,'到期'],['待整理标签',free,'未分类'],['已完成任务',rows.filter(r=>!pending(r)).length,'已完成']].map(([k,v,m])=>`<button onclick="go(1,'${m}')">${k}<b>${v}</b></button>`).join('')}</div>
  <div class=split><div class=box><h3>优先跟进</h3>${due.sort((a,b)=>a.due.localeCompare(b.due)).map(r=>`<p class=line><span>${esc(r.name)} · ${esc(r.task)}<br><small>${esc(r.staff)}　${esc(r.due)}</small></span><button onclick="openRow(${rows.indexOf(r)})">处理</button></p>`).join('')||'到期任务已处理'}</div><div class=box><h3>客户来源</h3>${[...new Set(rows.map(r=>r.source))].map(x=>{let count=rows.filter(r=>r.source===x).length;return `<div class=line>${esc(x)}<b>${count} 人</b></div><div class=track><div style="width:${100*count/rows.length}%"></div></div>`}).join('')}</div></div>`;
@@ -43,5 +44,51 @@ function render(){
  }}
 function openRow(i){current=i;let r=rows[i];$('person').textContent=r.name;$('info').textContent='来源 · '+r.source+'　模拟客户';$('staff').innerHTML=opts(team);for(let k of ['staff','tags','task','due','state'])$(k).value=r[k];$('detail').showModal()}
 $('edit').onsubmit=e=>{e.preventDefault();let r=rows[current];for(let k of ['staff','task','due','state'])r[k]=$(k).value;r.tags=[...new Set($('tags').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean))].join(',');try{localStorage.setItem(key,JSON.stringify(rows))}catch{alert('无法写入浏览器，仅本次有效')}$('detail').close();render()}
+const chats=[
+['之前来过南珍，孩子很喜欢手作。','谢谢您，想了解哪一期呢？','元旦的非遗活动，6岁孩子能参加吗？还有名额吗？'],
+['周六晚上想订包厢。','大约几位用餐呢？','八个人，六点半有空吗？'],
+['想问问下午茶有什么招牌点心？','可以试试南珍纸皮芋泥芝士烧卖，供应情况以到店为准。'],
+['带小朋友参加非遗手作，怎么报名？收费吗？'],
+['你们几点开门？早茶能带孩子吗？'],
+['停车方便吗？','有停车位，收费标准请以商场公示为准。'],
+['今天等了很久也没人回复，希望有人处理。'],
+['下周想约客户吃饭，有包厢吗？']
+];
+const rules=[
+[/等了很久|投诉/,['服务反馈'],'优先转交主管回访','抱歉让您久等了。方便说说您需要解决的问题吗？我来帮您跟进。'],
+[/非遗|手作/,['非遗'],'核对场次、余位与报名条件','元旦手作体验适合 5–12 岁儿童，活动免费，参加后需在小红书分享活动日常。请问有几位小朋友？我帮您核实余位和报名安排。'],
+[/包厢/,['包厢意向'],'向门店核对包厢档期','您好，我帮您核实包厢情况，稍后回复您。'],
+[/早茶/,['早茶'],'核实早茶时段与亲子接待安排','门店营业时间是 7:30–20:30，早茶供应和带孩子到店的安排我再帮您确认。'],
+[/下午茶/,['下午茶'],'核对今日点心供应','可以试试南珍纸皮芋泥芝士烧卖，供应情况以门店为准。'],
+[/停车/,['停车咨询'],'核实停车信息','商场有停车位，收费以现场公示为准。']
+];
+function analyze(i){
+ const history=chats[i],text=history.filter((_,j)=>j%2===0).join(' ');
+ const [,tags,task,reply]=rules.find(r=>r[0].test(text))||[null,[],'人工核实需求','您好，请问需要了解什么？'];
+ return {tags:[...tags,...(/孩子|小朋友/.test(text)?['亲子']:[])],task,reply,waiting:history.length%2===1}
+}
+let selected=0;
+function inbox(){
+ $('view').innerHTML=`<p>南珍茶楼 · 虚拟会话　<small>按关键词生成建议，不读取企微、不自动发送。切换会话会重置回复草稿。</small></p>
+ <div class=filters><input id=searchChat placeholder="搜索客户或聊天内容"><select id=agent><option value="">全部员工</option>${opts(team)}</select><select id=unread><option value="">全部会话</option><option>待回复</option><option>已回复</option></select></div>
+ <div class=desk><div class=box><h3 id=countChat></h3><div id=people></div></div><div class=box id=thread></div><div class=box id=assist></div></div>`;
+ function list(){
+ const ids=chats.map((_,i)=>i).filter(i=>rows[i]&&(!$('agent').value||rows[i].staff===$('agent').value)&&(!$('unread').value||(analyze(i).waiting?'待回复':'已回复')===$('unread').value)&&(rows[i].name+chats[i].join(' ')).includes($('searchChat').value.trim()));
+ if(!ids.includes(selected))selected=ids[0];
+ $('countChat').textContent=ids.length+' 条会话 · '+ids.filter(i=>analyze(i).waiting).length+' 待回复';
+ $('people').innerHTML=ids.map(i=>`<button class="person ${i===selected?'picked':''}" id="pick${i}"><b>${esc(rows[i].name)}</b> · ${analyze(i).waiting?'待回复':'已回复'}<br><small>${esc(rows[i].staff)}　${esc(chats[i].at(-1))}</small></button>`).join('');
+ for(const i of ids)$('pick'+i).onclick=()=>{selected=i;list()};
+ if(!ids.length){$('thread').textContent='没有匹配的会话';$('assist').textContent='';return}
+ const i=selected,r=rows[i],a=analyze(i);
+ $('thread').innerHTML='<h3>'+esc(r.name)+' · '+esc(r.source)+'</h3>'+chats[i].map((msg,j)=>`<small>${esc(j%2?r.staff:r.name)}</small><div class="bubble ${j%2?'mine':''}">${esc(msg)}</div>`).join('')+'<button id=profile>查看客户档案</button>';
+ $('profile').onclick=()=>openRow(i);
+ $('assist').innerHTML=`<h3>规则分析</h3>${a.tags.map(t=>'<em>'+esc(t)+'</em>').join('')}<p>${esc(a.task)}</p><button class=green id=plan>整理标签与跟进</button><p><small>确认保存后更新该客户当前任务，原任务将被替换。</small></p><label>回复草稿<textarea id=draft></textarea></label><button id=copyChat>复制草稿</button><small id=notice role=status></small>`;
+ $('draft').value=a.reply;
+ $('plan').onclick=()=>{openRow(i);$('tags').value=[...new Set([...labels(r),...a.tags])].join(',');$('task').value=a.task;$('due').value=date();$('state').value='待跟进'};
+ $('copyChat').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').value);$('notice').textContent=' 已复制，未发送'}catch{$('draft').select();$('notice').textContent=' 请手动复制'}}
+ }
+ for(const id of ['agent','unread','searchChat'])$(id).oninput=list;
+ list()
+}
 render()
 </script></html>
