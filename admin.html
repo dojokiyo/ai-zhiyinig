@@ -36,7 +36,10 @@ article{border-left:4px solid #4780ee;background:#f1f6ff;padding:14px;margin-top
 <label>密码<input id="pw" type="password" autocomplete="current-password" required></label>
 <button id="submitBtn">登录并查看活动</button>
 </form>
-<div id="panel" hidden><h1 id="who"></h1><small>云端活动 · 只读</small><div id="list"></div><button id="logout">退出登录</button></div>
+<div id="panel" hidden><h1 id="who"></h1><small>云端活动 · 只读</small><div id="list"></div><h3>元旦手作 · 云端模拟审核</h3><small>仅测试店主流程，未连接顾客报名页</small>
+<div id="queue" aria-live="polite"></div>
+<button id="refresh">读取报名与余位</button>
+<button id="logout">退出登录</button></div>
 <div role="status" id="msg"></div>
 </section></main>
 <script>
@@ -52,7 +55,7 @@ async function api(path,body){
  return res.status===204?null:res.json()
 }
 function clearView(){
- clearTimeout(timer);token='';$('pw').value='';$('who').textContent='';$('list').replaceChildren();$('panel').hidden=true;$('login').hidden=false
+ $('queue').replaceChildren();$('refresh').disabled=false;clearTimeout(timer);token='';$('pw').value='';$('who').textContent='';$('list').replaceChildren();$('panel').hidden=true;$('login').hidden=false
 }
 function exitSession(){
  if(token)api('/auth/v1/logout?scope=local',{}).catch(()=>{});
@@ -82,5 +85,40 @@ $('login').onsubmit=async e=>{
  timer=setTimeout(()=>{exitSession();$('msg').textContent='会话已到期，请重新登录。'},Math.min(session.expires_in||3600,3600)*1000)
  }catch(err){exitSession();$('msg').textContent=err.name==='Error'?err.message:'连接失败，请检查网络后再试。'}
  finally{$('submitBtn').disabled=false}
+}
+
+$('refresh').onclick=()=>review();
+async function review(action='list',id=null){
+ const session=token, box=$('queue'), btn=$('refresh');
+ if(!session||btn.disabled)return;
+ const words={approved:'通过',rejected:'拒绝'};
+ if(words[action]&&!confirm('确定'+words[action]+'这份模拟申请？本页无法撤销。'))return;
+ btn.disabled=true;box.textContent='正在同步…';
+ try{
+ let note='';
+ if(action==='signup'){
+ const result=await api('/rest/v1/rpc/zy_demo_signup',{p_children:1,p_adults:1});
+ if(session!==token)return;
+ note=result.message;action='list'
+ }
+ const data=await api('/rest/v1/rpc/zy_demo_review',{p_action:action,p_id:id});
+ if(session!==token)return;
+ box.textContent=(note?note+' · ':'')+'剩余 '+data.remaining+' 个儿童名额';
+ function add(parent,label,run){
+ const b=document.createElement('button');b.textContent=label;b.onclick=run;parent.append(b)
+ }
+ if(!data.items.length)box.append(' · 暂无申请');
+ if(data.remaining>0&&!data.items.some(x=>['approved','pending'].includes(x.status)))
+ add(box,'模拟报名 · 1 名儿童和 1 位家长',()=>review('signup'));
+ for(const x of data.items){
+ const line=document.createElement('article');
+ line.textContent='小美家长（模拟） · '+x.source+'\n儿童 '+x.kids+' 名 · 家长 '+x.adults+' 位 · '+({approved:'已通过',pending:'待审核',rejected:'已拒绝',cancelled:'已取消'}[x.status]||'未知');
+ if(x.status==='pending'){
+ for(const k of ['approved','rejected'])if(k!=='approved'||x.kids<=data.remaining)add(line,words[k],()=>review(k,x.id));
+ }
+ box.append(line)
+ }
+ }catch(e){if(session===token)box.textContent='同步失败，请检查审核接口或重新登录，先刷新确认结果。'}
+ finally{if(session===token)btn.disabled=false}
 }
 </script></html>
