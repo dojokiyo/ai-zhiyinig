@@ -56,7 +56,7 @@ main{margin:0;padding:15px}
 .num{font-size:23px}
 h2{font-size:19px}
 }
-</style>
+td button{padding:7px;margin:3px;white-space:nowrap}nav button{min-width:max-content}aside{overflow:auto}button:active{opacity:.8}</style>
 </head>
 <body>
 <aside>
@@ -70,7 +70,7 @@ h2{font-size:19px}
 <span class="tag">南珍茶楼 · 演示版</span>
 </header>
 <div id="page"></div>
-<small>AI智营 V1.0 · 模拟数据仅供演示</small>
+<small>AI智营 V2.0 · 模拟数据仅供演示</small>
 </main>
 <script>
 const names=['经营驾驶舱','AI营销中心','AI智能客服',
@@ -98,6 +98,40 @@ function table(head,rows){
 function count(){
  return bookings.reduce((s,r)=>s+Number(r[2]),0);
 }
+names.push('商家知识库');
+const defaults={'门店地址':'海口市美兰区海秀东路8号望海国际广场6楼南区','营业时间':'07:30—20:30','联系电话':'','停车':'有停车位','包厢':'有包厢','人均消费':'30～50元','特色产品':'南珍纸皮芋泥芝士烧卖','活动日期':'2027年1月1日','开始时间':'','适合年龄':'5～12岁','报名方式':'联系企微客服预订','参与要求':'活动后需在小红书分享活动日常','取消方式':'活动前一天18:00联系企微客服取消'};
+let info={...defaults,...JSON.parse(localStorage.getItem('zyInfo')||'{}')};
+const keys=Object.keys(defaults);
+function saveInfo(){
+ keys.forEach((k,i)=>info[k]=$('field'+i).value.trim());
+ localStorage.setItem('zyInfo',JSON.stringify(info));alert('已保存到本浏览器')
+}
+function reply(q){
+ let lines=[];
+ const add=k=>lines.push(k+'：'+(info[k]||'请联系企微客服确认')+'。');
+ [/地址|哪里|在哪|位置|怎么走/,/营业|开门|关门|打烊/,/电话|号码/,/停车|车位/,/包厢|包间/,/人均|用餐|吃饭/,/招牌|特色|推荐菜/].forEach((r,i)=>{if(r.test(q))add(keys[i])});
+ if(/非遗|手作|活动|名额|报名|取消|几岁|小朋友|孩子|周末|分享|预订|预约|余位|满了|参加/.test(q)&&(!/停车|包厢|人均|用餐|吃饭|烧卖/.test(q)||/活动|非遗|手作/.test(q))){
+ lines.push('本期非遗手作体验免费（0元）。');add('参与要求');add('活动日期');
+ if(/几点|时间|周末|开始/.test(q))add('开始时间');
+ if(/周末|周六|周日|明天|今天/.test(q))lines.push('其他日期的安排请联系企微客服确认。');
+ if(/名额|余位|满了|还有|几人|人数|剩/.test(q))lines.push('本场限8人，按本机演示记录'+(count()>=8?'已满':'剩余'+(8-count())+'个名额')+'，实际余位请向企微客服核实。');
+ add('适合年龄');add('报名方式');if(/取消|退订/.test(q))add('取消方式');
+ }
+ if(/收费|费用|免费|多少钱|价格/.test(q)&&!lines.some(x=>x.includes('本期非遗'))){
+ if(!/停车|包厢|吃饭|烧卖|人均|用餐/.test(q)){lines.push('本期非遗手作体验免费（0元）。');add('参与要求')}
+ lines.push('其他项目的收费请向门店确认。')}
+ return '您好呀～🍵\n'+(lines.join('\n')||'这个问题还需要请门店工作人员确认。')
+}
+function manage(rows,client){
+ return '<div class="panel"><table>'+rows.map((r,i)=>'<tr>'+r.map(x=>'<td>'+safe(x)+'</td>').join('')+'<td>'+(client?'<button onclick="editRow('+i+')">编辑</button> ':'')+'<button onclick="removeRow('+i+','+client+')">'+(client?'删除':'取消预约')+'</button></td></tr>').join('')+'</table></div>'
+}
+function editRow(i){
+ let row=customers[i].map((x,j)=>prompt(['昵称','来源','兴趣标签'][j],x));
+ if(row.every(x=>x&&x.trim())){customers[i]=row.map(x=>x.trim());save();show(3)}
+}
+function removeRow(i,c){
+ if(confirm(c?'删除客户档案？已有预约会保留。':'取消这笔预约并释放名额？')){(c?customers:bookings).splice(i,1);save();show(c?3:5)}
+}
 function show(i){
  $('title').textContent=names[i];
  $('nav').innerHTML=names.map((n,j)=>
@@ -120,7 +154,7 @@ function show(i){
  <span class="tag">当前演示数据</span></div>`;
  });
  h+=`</div><div class="card">
- <h3>近期活动 · 非遗手作体验</h3>
+ <h3>近期活动 · 非遗手作体验 · 免费</h3>
  <p>已预约 ${count()} / 8 人</p>
  <div class="bar"><div style="width:${count()/8*100}%"></div></div>
  <button onclick="show(5)">管理预约</button></div>
@@ -128,7 +162,13 @@ function show(i){
  ${table(['客户昵称','来源','兴趣标签'],customers.slice(-5).reverse())}
  </div>`;
  }
- if([1,2,4,6].includes(i)){
+ if(i===8)h='<div class="card"><h3>门店与活动资料</h3><p>本期免费 · 限8人 · 修改仅本机可见</p>'+keys.map((k,j)=>'<label>'+k+'<input id="field'+j+'" value="'+safe(info[k]).replaceAll('"','&quot;')+'" placeholder="留空则提示人工确认"></label>').join('')+'<button onclick="saveInfo()">保存资料</button></div>';
+ if(i===2)h=`<div class="card"><h3>微信客服 · 本地规则</h3><small>仅生成草稿，请核实后发送。名额来自本机模拟数据。</small>
+ <textarea id="input" placeholder="活动收费吗？6岁孩子能参加吗？"></textarea>
+ <button onclick="$('prompt').value=reply($('input').value)">生成回复</button>
+ <textarea id="prompt" style="min-height:240px" placeholder="回复可编辑"></textarea>
+ <button onclick="copyPrompt()">复制回复</button> <button onclick="show(8)">编辑知识库</button></div>`;
+ if([1,4,6].includes(i)){
  const hints={
  1:'例如：香柠辣椒盐蛋挞，适合小红书推广',
  2:'例如：周末可以带小朋友参加手作吗？',
@@ -149,16 +189,16 @@ function show(i){
  <input id="tag" placeholder="兴趣标签，例如亲子体验">
  <button onclick="addCustomer()">保存客户</button></div>
  <div class="card"><h3>客户档案（${customers.length}）</h3>
- ${table(['昵称','来源','标签'],customers.slice().reverse())}</div>`;
+ <input placeholder="搜索昵称、来源或标签" oninput="document.querySelectorAll('#records tr').forEach(r=>r.hidden=!r.textContent.includes(this.value))"><div id="records">${manage(customers,true)}</div></div>`;
  }
  if(i===5){
- h=`<div class="card"><h3>非遗手作体验 · 限8人</h3>
+ h=`<div class="card"><h3>非遗手作体验 · 免费 · 限8人</h3>
  <p>剩余 ${8-count()} 个名额</p>
  <input id="bname" placeholder="预约人昵称">
  <input id="people" type="number" min="1" max="8" value="1">
  <button onclick="book()">确认预约</button></div>
  <div class="card"><h3>预约名单</h3>
- ${table(['预约人','活动','人数'],bookings)}</div>`;
+ ${manage(bookings,false)}</div>`;
  }
  if(i===7){
  h='<div class="card"><h3>客户来源分析</h3>';
@@ -204,7 +244,7 @@ function generate(i){
 async function copyPrompt(){
  try{
  await navigator.clipboard.writeText($('prompt').value);
- alert('已复制，请粘贴到ChatGPT生成内容');
+ alert('已复制');
  }catch{
  $('prompt').select();alert('请按Ctrl+C复制');
  }
