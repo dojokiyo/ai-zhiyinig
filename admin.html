@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://voxjttvkoyltybmganke.supabase.co; form-action 'none'; base-uri 'none'">
+<title>AI 智营 · 南珍茶楼管理后台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top left,#deebff,transparent 60%),#f4f7fc;color:#11294c;font:16px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,900px);background:white;border-radius:24px;overflow:hidden;box-shadow:0 22px 80px #102c591c;display:grid;grid-template-columns:40% 1fr}
+aside,section{padding:clamp(24px,5vw,54px)}
+aside{background:linear-gradient(145deg,#0a204d,#164baf);color:white;display:flex;flex-direction:column;justify-content:space-between;gap:38px}
+b{font-size:24px}b span{color:#91ccff}
+svg{width:100%;color:#90d6ff}
+small{color:#60718d}aside small{color:#cee1ff}
+h1{font-size:26px;margin:0 0 6px}
+label{display:block;margin-top:20px;font-size:14px}
+input,button{width:100%;border-radius:10px;padding:13px;font:inherit}
+input{border:1px solid #ccd8ed;margin-top:6px}
+button{border:none;background:#215ce4;color:white;cursor:pointer;margin-top:24px;font-weight:bold}
+button:disabled{opacity:.6}
+article{border-left:4px solid #4780ee;background:#f1f6ff;padding:14px;margin-top:18px;overflow-wrap:anywhere;white-space:pre-line}
+#msg{color:#a73727;font-size:14px}
+@media(max-width:680px){main{display:block}svg{display:none}aside{gap:4px}}
+</style>
+<main>
+<aside><b><span>AI</span> 智营</b>
+<svg viewBox="0 0 240 170" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+<path d="M23 80Q106 101 189 80Q180 151 107 151Q34 151 23 80ZM189 87C237 68 232 128 168 126M44 156H177M86 62C60 42 105 32 89 15M122 63C96 45 140 33 128 9M154 61Q144 51 157 36"/>
+</svg><div>南珍茶楼<br><small>商家工作台　/　V3.0</small></div></aside>
+<section>
+<form id="login">
+<h1>管理员登录</h1><small>使用 AI 智营管理员邮箱和密码</small>
+<label>邮箱<input id="email" type="email" autocomplete="username" required></label>
+<label>密码<input id="pw" type="password" autocomplete="current-password" required></label>
+<button id="submitBtn">登录并查看活动</button>
+</form>
+<div id="panel" hidden><h1 id="who"></h1><small>云端活动 · 只读</small><div id="list"></div><button id="logout">退出登录</button></div>
+<div role="status" id="msg"></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const base='https://voxjttvkoyltybmganke.supabase.co';
+const key='sb_publishable_rUz1QqF8EkPTdWfmH3bGZg_UkOdwluF';
+let token='',timer;
+async function api(path,body){
+ const headers={apikey:key,'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ const res=await fetch(base+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(16000)});
+ if(!res.ok)throw Error(res.status===429?'请求频繁，请稍后重试。':res.status===401?'连接密钥或登录状态无效。':path.startsWith('/auth/')&&res.status===400?'请检查邮箱、密码及账号确认状态。':'读取失败，请检查权限或网络。');
+ return res.status===204?null:res.json()
+}
+function clearView(){
+ clearTimeout(timer);token='';$('pw').value='';$('who').textContent='';$('list').replaceChildren();$('panel').hidden=true;$('login').hidden=false
+}
+function exitSession(){
+ if(token)api('/auth/v1/logout?scope=local',{}).catch(()=>{});
+ clearView()
+}
+$('logout').onclick=()=>{exitSession();$('msg').textContent='已退出本页。'};
+window.addEventListener('pagehide',clearView);
+$('login').onsubmit=async e=>{
+ e.preventDefault();$('submitBtn').disabled=true;$('msg').textContent='正在验证身份…';
+ try{
+ const session=await api('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('pw').value});
+ $('pw').value='';
+ token=session.access_token;
+ if(!token)throw Error('登录未完成。');
+ const [owner]=await api('/rest/v1/admins?select=display_name,role,active&id=eq.'+encodeURIComponent(session.user.id));
+ if(!owner?.active||owner.role!=='owner')throw Error('此账号没有启用的店主权限。');
+ const rows=await api('/rest/v1/activities?select=title,activity_date,status,capacity&order=activity_date.desc');
+ $('who').textContent=owner.display_name+'，你好';
+ const labels={draft:'草稿',open:'报名中',closed:'停止报名',finished:'已结束',cancelled:'已取消'};
+ for(const item of rows){
+ const a=document.createElement('article');
+ a.textContent=item.title+'\n'+item.activity_date+' · '+(labels[item.status]||item.status)+' · 限 '+item.capacity+' 名儿童';
+ $('list').append(a)
+ }
+ if(!rows.length)$('list').textContent='暂无可见活动';
+ $('panel').hidden=false;$('login').hidden=true;$('msg').textContent='';
+ timer=setTimeout(()=>{exitSession();$('msg').textContent='会话已到期，请重新登录。'},Math.min(session.expires_in||3600,3600)*1000)
+ }catch(err){exitSession();$('msg').textContent=err.name==='Error'?err.message:'连接失败，请检查网络后再试。'}
+ finally{$('submitBtn').disabled=false}
+}
+</script></html>
