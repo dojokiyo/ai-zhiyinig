@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI智营｜商家增长系统</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#17243e;
+font-family:"Microsoft YaHei",sans-serif}
+aside{position:fixed;width:220px;height:100vh;
+background:#101e39;color:white;padding:25px 15px}
+.logo{font-size:25px;font-weight:bold;padding:10px}
+.logo span{color:#68a9ff}
+aside p{font-size:12px;color:#95a8c8;padding:0 10px 20px}
+button{border:0;cursor:pointer;font:inherit;border-radius:9px;
+background:#2563eb;color:white;padding:12px 18px}
+nav button{display:block;background:transparent;width:100%;
+text-align:left;margin:5px 0;color:#bfcee8;font-size:15px}
+nav button:hover,nav button.active{background:#2563eb;color:white}
+main{margin-left:220px;padding:32px;max-width:1500px}
+header{display:flex;align-items:center;justify-content:space-between}
+h2{font-size:23px}
+small{color:#718096}
+.hero{background:linear-gradient(110deg,#163e94,#3478f6);
+color:white;padding:28px;border-radius:17px;margin:20px 0}
+.hero h2{margin:0 0 12px}
+.hero p{font-size:14px;line-height:1.8}
+.hero button{background:white;color:#245bd0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:white;padding:22px;border-radius:15px;
+box-shadow:0 3px 15px #132c5906;margin-bottom:18px}
+.num{font-size:29px;font-weight:bold;margin:15px 0;color:#1e50bb}
+h3{margin-top:0;font-size:17px}
+input,textarea,select{width:100%;padding:13px;
+border:1px solid #dce3ee;border-radius:8px;margin:9px 0 16px;
+font:inherit;background:white;color:#17243e}
+textarea{min-height:115px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+td,th{padding:15px 8px;border-bottom:1px solid #edf0f6}
+th{color:#76839b}
+.tag{background:#e8f1ff;color:#2563eb;padding:5px 9px;
+border-radius:6px;font-size:12px;display:inline-block}
+.panel{overflow:auto}
+.bar{background:#edf2ff;border-radius:8px;margin:10px 0 20px}
+.bar div{height:12px;background:#397cf6;border-radius:8px}
+#result{white-space:pre-wrap;line-height:1.8;margin-top:20px}
+@media(max-width:850px){
+aside{position:static;width:100%;height:auto;padding:12px}
+aside p{display:none}
+nav{display:flex;overflow:auto}
+nav button{white-space:nowrap;width:auto;font-size:13px}
+main{margin:0;padding:15px}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.card{padding:15px}
+.num{font-size:23px}
+h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<aside>
+<div class="logo"><span>AI</span> 智营</div>
+<p>本地生活商家增长系统</p>
+<nav id="nav"></nav>
+</aside>
+<main>
+<header>
+<h2 id="title">经营驾驶舱</h2>
+<span class="tag">南珍茶楼 · 演示版</span>
+</header>
+<div id="page"></div>
+<small>AI智营 V1.0 · 模拟数据仅供演示</small>
+</main>
+<script>
+const names=['经营驾驶舱','AI营销中心','AI智能客服',
+'客户管理','AI客户画像','活动预约','复购营销','数据分析'];
+const $=id=>document.getElementById(id);
+let customers=JSON.parse(localStorage.getItem('zyCustomers')||
+'[[ "陈女士","小红书","亲子体验"],["王先生","抖音","茶点爱好者"],["林女士","微信","非遗手作"],["张先生","到店","老客户"]]');
+let bookings=JSON.parse(localStorage.getItem('zyBookings')||
+'[["陈女士","非遗手作",2],["林女士","非遗手作",1]]');
+function safe(s){
+ const a=document.createElement('span');
+ a.textContent=s;
+ return a.innerHTML;
+}
+function save(){
+ localStorage.setItem('zyCustomers',JSON.stringify(customers));
+ localStorage.setItem('zyBookings',JSON.stringify(bookings));
+}
+function table(head,rows){
+ return '<div class="panel"><table><tr>'+
+ head.map(x=>'<th>'+safe(x)+'</th>').join('')+
+ '</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe(x)+
+ '</td>').join('')+'</tr>').join('')+'</table></div>';
+}
+function count(){
+ return bookings.reduce((s,r)=>s+Number(r[2]),0);
+}
+function show(i){
+ $('title').textContent=names[i];
+ $('nav').innerHTML=names.map((n,j)=>
+ `<button class="${i===j?'active':''}"
+ onclick="show(${j})">${n}</button>`).join('');
+ let h='';
+ if(i===0){
+ h=`<div class="hero">
+ <h2>你好，南珍茶楼</h2>
+ <p>让每一份流量，都有机会成为回头客。<br>
+ 从内容获客到客户复购，管理你的日常经营。</p>
+ <button onclick="show(1)">＋ 创建营销内容</button>
+ </div><div class="grid">`;
+ [['客户总数',customers.length+' 人'],
+ ['预约人数',count()+' 人'],
+ ['剩余名额',(8-count())+' 人'],
+ ['预约订单',bookings.length+' 单']].forEach(r=>{
+ h+=`<div class="card"><small>${r[0]}</small>
+ <div class="num">${r[1]}</div>
+ <span class="tag">当前演示数据</span></div>`;
+ });
+ h+=`</div><div class="card">
+ <h3>近期活动 · 非遗手作体验</h3>
+ <p>已预约 ${count()} / 8 人</p>
+ <div class="bar"><div style="width:${count()/8*100}%"></div></div>
+ <button onclick="show(5)">管理预约</button></div>
+ <div class="card"><h3>最新客户</h3>
+ ${table(['客户昵称','来源','兴趣标签'],customers.slice(-5).reverse())}
+ </div>`;
+ }
+ if([1,2,4,6].includes(i)){
+ const hints={
+ 1:'例如：香柠辣椒盐蛋挞，适合小红书推广',
+ 2:'例如：周末可以带小朋友参加手作吗？',
+ 4:'例如：客户参加过两次非遗活动，喜欢亲子体验',
+ 6:'例如：30天未到店的老顾客'
+ };
+ h=`<div class="card"><h3>${names[i]}</h3>
+ <small>输入业务需求，生成可复制到ChatGPT的专属指令。</small>
+ <textarea id="input" placeholder="${hints[i]}"></textarea>
+ <button onclick="generate(${i})">生成AI指令</button>
+ <div id="result"></div></div>`;
+ }
+ if(i===3){
+ h=`<div class="card"><h3>新增客户</h3>
+ <input id="cname" placeholder="客户昵称">
+ <select id="source"><option>小红书</option><option>抖音</option>
+ <option>微信</option><option>到店</option></select>
+ <input id="tag" placeholder="兴趣标签，例如亲子体验">
+ <button onclick="addCustomer()">保存客户</button></div>
+ <div class="card"><h3>客户档案（${customers.length}）</h3>
+ ${table(['昵称','来源','标签'],customers.slice().reverse())}</div>`;
+ }
+ if(i===5){
+ h=`<div class="card"><h3>非遗手作体验 · 限8人</h3>
+ <p>剩余 ${8-count()} 个名额</p>
+ <input id="bname" placeholder="预约人昵称">
+ <input id="people" type="number" min="1" max="8" value="1">
+ <button onclick="book()">确认预约</button></div>
+ <div class="card"><h3>预约名单</h3>
+ ${table(['预约人','活动','人数'],bookings)}</div>`;
+ }
+ if(i===7){
+ h='<div class="card"><h3>客户来源分析</h3>';
+ ['小红书','抖音','微信','到店'].forEach(s=>{
+ let n=customers.filter(c=>c[1]===s).length;
+ let p=Math.round(n/Math.max(1,customers.length)*100);
+ h+=`${s} · ${n}人（${p}%）
+ <div class="bar"><div style="width:${p}%"></div></div>`;
+ });
+ h+=`</div><div class="card"><h3>活动报名情况</h3>
+ <div class="num">${(count()/8*100).toFixed(1)}%</div>
+ <p>本场活动名额使用率</p>
+ <small>根据当前预约记录自动统计</small></div>`;
+ }
+ $('page').innerHTML=h;
+}
+function addCustomer(){
+ let n=$('cname').value.trim();
+ if(!n)return alert('请填写客户昵称');
+ customers.push([n,$('source').value,$('tag').value||'待分类']);
+ save();show(3);
+}
+function book(){
+ let n=$('bname').value.trim(),p=Number($('people').value);
+ if(!n||!Number.isInteger(p)||p<1||count()+p>8)
+ return alert('请检查预约人及剩余名额');
+ bookings.push([n,'非遗手作',p]);save();show(5);
+}
+function generate(i){
+ let v=$('input').value.trim();
+ if(!v)return alert('请先输入内容');
+ let tasks={
+ 1:'生成小红书文案、朋友圈文案和30秒短视频拍摄脚本。',
+ 2:'生成简短亲切的微信客服回复，未知信息请提示人工确认。',
+ 4:'根据已知信息分析客户兴趣、需求及下一步跟进建议。',
+ 6:'制定复购活动方案，包含目标客户、执行步骤和微信邀约话术。'
+ };
+ let prompt='你是海口南珍茶楼的专业私域运营助手。'+
+ tasks[i]+'不要虚构价格、优惠或营业信息。业务资料：'+v;
+ $('result').innerHTML='<h3>专属AI指令</h3><textarea id="prompt" readonly></textarea><button onclick="copyPrompt()">复制指令</button>';
+ $('prompt').value=prompt;
+}
+async function copyPrompt(){
+ try{
+ await navigator.clipboard.writeText($('prompt').value);
+ alert('已复制，请粘贴到ChatGPT生成内容');
+ }catch{
+ $('prompt').select();alert('请按Ctrl+C复制');
+ }
+}
+show(0);
+</script>
+</body>
+</html>
