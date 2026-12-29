@@ -1,0 +1,27 @@
+[Unit]
+Description=AI Zhiying authorized WeCom aggregate sync
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=zy-wecom-sync
+Group=zy-wecom-sync
+WorkingDirectory=/opt/ai-zhiying
+EnvironmentFile=/etc/ai-zhiying/wecom-sync.env
+ExecStart=/usr/local/bin/node /opt/ai-zhiying/deploy/wecom-worker/run-once.mjs
+TimeoutStartSec=100
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+MemoryMax=512M
+TasksMax=32
