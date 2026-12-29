@@ -18,16 +18,17 @@ function groups(raw){
  if(new Set(result.map(x=>x.chat_id)).size!==result.length||new Set(result.map(x=>x.alias)).size!==result.length)throw new Error('CONFIG_DUPLICATE_GROUP');
  return result;
 }
-export function parseConfig(env){
+export function parseCollectorConfig(env){
  const workspace=need(env.ZY_WECOM_WORKSPACE_ID,'WORKSPACE');
  if(!uuid.test(workspace))throw new Error('CONFIG_WORKSPACE');
  const url=new URL(need(env.SUPABASE_URL,'SUPABASE_URL'));
  if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw new Error('CONFIG_SUPABASE_URL');
  const secret=need(env.ZY_WECOM_SYNC_TOKEN,'SYNC_TOKEN');if(secret.length<32)throw new Error('CONFIG_SYNC_TOKEN');
- return {workspace,base:url.origin,serverKey:need(env.SUPABASE_SERVICE_ROLE_KEY,'SERVICE_ROLE'),secret,
+ return {workspace,base:url.origin,secret,
  corpId:need(env.WECOM_CORP_ID,'CORP_ID'),corpSecret:need(env.WECOM_CUSTOMER_SECRET,'CUSTOMER_SECRET'),
  employeeIds:strings(env.WECOM_EMPLOYEE_IDS,100,'EMPLOYEES'),welfareGroups:groups(env.WECOM_WELFARE_GROUPS)};
 }
+export function parseConfig(env){return {...parseCollectorConfig(env),serverKey:need(env.SUPABASE_SERVICE_ROLE_KEY,'SERVICE_ROLE')}}
 function abortFor(signal){return AbortSignal.any([signal,AbortSignal.timeout(12000)])}
 async function remote(fetcher,url,options,signal,errorType){
  let res;try {res=await fetcher(url,{...options,signal:abortFor(signal),redirect:'error',cache:'no-store'})}
@@ -111,4 +112,5 @@ export function makeHandler(env,{fetcher=fetch,now=()=>new Date()}={}){
  }
  };
 }
-if(typeof Deno!=='undefined')Deno.serve(makeHandler(Deno.env.toObject()));
+// Historical legacy collector endpoint intentionally disabled on this branch.
+export default {fetch(){return new Response('Collector must run on the approved Tencent VM',{status:410})}};
