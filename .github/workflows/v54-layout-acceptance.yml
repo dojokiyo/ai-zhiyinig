@@ -30,7 +30,10 @@ jobs:
                   module('门店口碑')
                   expect(page.locator('#secondary button')).to_have_count(3)
                   expect(frame().locator('#count')).to_have_text('1')
+                  frame().get_by_role('button',name='建整改任务').first.click()
+                  expect(frame().locator('#openTasks')).to_have_text('1')
                   tab('中华城店')
+                  expect(frame().locator('#openTasks')).to_have_text('0')
                   expect(frame().locator('#count')).to_have_text('2')
                   expect(frame().locator('#activeStore')).to_have_text('中华城店')
                   tab('望海店')
@@ -54,6 +57,10 @@ jobs:
                   expect(frame().locator('#title')).to_contain_text('复购')
                   module('门店口碑')
                   expect(frame().locator('#count')).to_have_text('1')
+                  expect(frame().locator('#openTasks')).to_have_text('1')
+                  with page.expect_download() as receipt:
+                      frame().locator('#export').click()
+                  assert receipt.value.suggested_filename.endswith('.csv')
                   assert page.locator('iframe').count()==5
                   module('系统与权限')
                   expect(page.locator('#links a')).to_have_count(1)
