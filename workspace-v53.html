@@ -14,7 +14,7 @@
 <main class="shell">
 <section id="login" class="card login"><h2>商家 / 员工统一登录</h2><p class="hint">使用现有 Supabase 授权账号。没有启用的工作区成员身份则无法进入。</p><form id="loginForm"><label>邮箱<input id="email" type="email" autocomplete="username" required maxlength="254"></label><label>密码<input id="password" type="password" autocomplete="current-password" required></label><button id="loginBtn" type="submit" class="primary">登录工作台</button></form><p class="error msg" id="loginMsg" role="status"></p><p class="hint">测试阶段：不要录入真实联系方式或儿童个人资料；请勿把密码发给任何人。</p><p><a href="crm.html">返回旧版模拟工作台</a></p></section>
 <section id="app" hidden>
- <div class="card line"><div><h2 id="workspaceTitle">工作区</h2><p id="identity" class="hint"></p></div><label>切换商家 <select id="workspaceSelect" aria-label="切换商家"></select></label><button id="refresh" type="button">刷新云端数据</button><a id="reviewLink" href="reviews-v53.html" target="_blank" rel="noopener noreferrer" hidden>口碑与整改中心（本机） ↗</a></div>
+ <div class="card line"><div><h2 id="workspaceTitle">工作区</h2><p id="identity" class="hint"></p></div><label>切换商家 <select id="workspaceSelect" aria-label="切换商家"></select></label><button id="refresh" type="button">刷新云端数据</button><a id="reviewLink" href="reviews-three-store.html" target="_blank" rel="noopener noreferrer" hidden>三店口碑与整改中心（本机） ↗</a></div>
  <div class="notice">权限由 Supabase 数据库执行，而非仅隐藏页面。店主 / 管理员可看本商家客户，员工仅能看分配给自己的客户及其任务。旧版报名审核仍独立，不在此处读取或修改。</div>
  <div class="kpis"><div class="card"><small>已载入客户</small><b id="countCustomers">—</b></div><div class="card"><small>待办任务</small><b id="countPending">—</b></div><div class="card"><small>已完成任务</small><b id="countDone">—</b></div></div>
  <p id="appMsg" class="msg" role="status"></p>
