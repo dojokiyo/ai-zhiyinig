@@ -65,20 +65,20 @@ function score(x){let s=str(x,30).replace(/星$/,'').trim();if(!/^\d+(?:\.\d+)?$
 function dayOf(x){const s=str(x,60),m=/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?:\s|T|$)/.exec(s);let d;if(m){const date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');d=new Date(date+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===date?date:null}if(/^\d{4,6}(?:\.\d+)?$/.test(s)){const n=Number(s);if(n<30000||n>80000)return null;d=new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000);return d.toISOString().slice(0,10)}return null}
 const kinds=[
  ['服务态度',/态度差|态度不好|不耐烦|服务差|服务不好|没礼貌|敷衍|不理|冷漠|怠慢|不友好|服务员.*(差|凶|骂)/],
- ['等待与出餐',/等太久|等了|久等|上菜慢|出餐慢|催菜|排队|迟迟|等候|半小时|一小时|忘记上菜/],
+ ['等待与出餐',/等太久|等待太久|等待时间长|等待.{0,8}(过长|很久|太久)|等候时间长|等了|久等|上菜慢|出餐慢|催菜|排队|迟迟|等候|半小时|一小时|忘记上菜/],
  ['菜品口味与品质',/难吃|不好吃|太咸|太甜|太油|口味差|冷了|凉了|没熟|不新鲜|变味|过期|异物|吃到头发|分量少|太少|菜品差/],
  ['环境与卫生',/环境差|环境不好|脏|臭味|异味|油腻桌|桌子.*脏|卫生|蟑螂|苍蝇|吵|嘈杂|空调.*(热|冷)/],
  ['价格与核销',/太贵|贵了|性价比低|乱收费|收费.*不合理|价格.*(贵|高)|团购.*(不能|不让|拒绝)|核销失败|多收|加价|退款/],
  ['食安需优先核查',/食物中毒|拉肚子|呕吐|吃坏|过敏|异物|虫子|蟑螂|变质|发霉/]
 ];
-const plans={'服务态度':['店长／服务主管','复盘服务过程，核实顾客反馈，明确改进动作与回访安排。'],'等待与出餐':['前厅／厨房主管','核对排队、下单和出餐时间，复盘高峰期排班及上菜协调。'],'菜品口味与品质':['厨师长','检查菜品标准、出品温度、分量和原料，记录纠正措施。'],'环境与卫生':['门店值班经理','现场检查卫生、设施和环境，安排整改复查。'],'价格与核销':['店长／收银负责人','核对价格公示、团购规则与核销流程，核实后解释处理。'],'食安需优先核查':['店长／食品安全负责人','优先核实食品安全问题，保留必要经营记录，按公司食品安全流程处置。'],'其他／人工判定':['店长','到商家后台查看原评价并人工确认问题及整改责任。']};
+const plans={'服务体验（分项低分）':['店长／服务主管','核实低分原因，检查服务流程并确认具体整改措施。'],'服务态度':['店长／服务主管','复盘服务过程，核实顾客反馈，明确改进动作与回访安排。'],'等待与出餐':['前厅／厨房主管','核对排队、下单和出餐时间，复盘高峰期排班及上菜协调。'],'菜品口味与品质':['厨师长','检查菜品标准、出品温度、分量和原料，记录纠正措施。'],'环境与卫生':['门店值班经理','现场检查卫生、设施和环境，安排整改复查。'],'价格与核销':['店长／收银负责人','核对价格公示、团购规则与核销流程，核实后解释处理。'],'食安需优先核查':['店长／食品安全负责人','优先核实食品安全问题，保留必要经营记录，按公司食品安全流程处置。'],'其他／人工判定':['店长','到商家后台查看原评价并人工确认问题及整改责任。']};
 function normalize(f){
  const id=str(f['评价ID'],160),shop=str(f['评价门店'],180),shopId=str(f['门店美团ID'],160),p=str(f['平台'],40),platform=/点评/.test(p)?'大众点评':/美团/.test(p)?'美团':null,date=dayOf(f['评价时间']),stars=score(f['星级分']);
  if(!id||!shop||!platform||!date||stars===null||id.length>=160||!/^[0-9A-Za-z_\-:.]+$/.test(id)||/^\d+(?:\.\d+)?[eE][+-]?\d+$/.test(id))return null;
  const replyRaw=str(f['回复状态'],40),reply=/未回复|待回复|未回/.test(replyRaw)?'未回复':/已回复/.test(replyRaw)?'已回复':'未知';
- const dimension={'菜品口味与品质':score(f['口味分']),'环境与卫生':score(f['环境分']),'服务态度':score(f['服务分'])};let categories=[];
+ const dimension={'菜品口味与品质':score(f['口味分']),'环境与卫生':score(f['环境分']),'服务体验（分项低分）':score(f['服务分'])};let categories=[];
  // Raw review text is used only for in-memory keyword analysis, then discarded. Never render it.
- if(stars<=4){const body=str(f['评价详情'],12000);for(const [k,re] of kinds)if(re.test(body))categories.push(k);for(const [k,n] of Object.entries(dimension))if(n!==null&&n<=3&&!categories.includes(k))categories.push(k);if(!categories.length)categories.push('其他／人工判定')}
+ if(stars<=4){const body=str(f['评价详情'],12000);for(const [k,re] of kinds)if(re.test(body))categories.push(k);for(const [k,n] of Object.entries(dimension))if(n!==null&&n<=3&&!categories.includes(k)&&!(k==='服务体验（分项低分）'&&categories.some(c=>c==='服务态度'||c==='等待与出餐')))categories.push(k);if(!categories.length)categories.push('其他／人工判定')}
  const flag=/^(已投诉|投诉中|审核中|申诉中)$/.test(str(f['投诉状态'],50))?'平台投诉处理中':'';
  const shopKey=shopId&&shopId!=='0'?shopId:shop;
  return {key:JSON.stringify([platform,shopKey,id]),id,shop,shopKey,platform,date,stars,dimensions:dimension,reply,categories,flag};
