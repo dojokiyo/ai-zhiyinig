@@ -1,5 +1,5 @@
 """Real Chromium browser acceptance; all API traffic intercepted, no real accounts."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse, parse_qs
@@ -22,7 +22,7 @@ def logged_in(page):
     page.fill('#email','mock@example.test')
     page.fill('#password','synthetic-not-a-real-password')
     page.click('#loginBtn')
-    page.wait_for_function("document.querySelector('#appMsg').textContent.includes('已刷新')")
+    expect(page.locator('#appMsg')).to_contain_text('已刷新')
 with sync_playwright() as p:
     chrome=os.environ.get('CHROME_PATH')
     browser=p.chromium.launch(**({'executable_path':chrome} if chrome else {}),args=['--no-sandbox'])
@@ -90,18 +90,18 @@ with sync_playwright() as p:
         assert state['calls']==1
         print(f'PASS owner layout {viewport["width"]}px, auth header and scoped GET, scope exclusion, escaped aliases')
         state['rows']=[row(0,123,workspace=W2)]
-        page.click('#wecomRefresh');page.wait_for_function("document.querySelector('#wecomStatus').textContent.includes('无法读取')")
+        page.click('#wecomRefresh');expect(page.locator('#wecomStatus')).to_contain_text('无法读取')
         assert not page.locator('#wecomMetrics').inner_text()
         print('PASS cross-workspace response rejected and previous metrics cleared')
         state['rows']=[row(0,0,groups=()),row(1,1,groups=())];page.click('#wecomRefresh');page.locator('#wecomMetrics b').first.wait_for()
         assert page.locator('#wecomMetrics b').first.inner_text()=='0'
         print('PASS true zero displayed')
-        state['rows']=[row(3,123)];page.click('#wecomRefresh');page.wait_for_function("document.querySelector('#wecomWarning').textContent.includes('36 小时')")
+        state['rows']=[row(3,123)];page.click('#wecomRefresh');expect(page.locator('#wecomWarning')).to_contain_text('36 小时')
         contains(page.locator('#wecomWarning'),'缺少上一自然日')
         print('PASS stale data and missing previous day warning')
-        state['rows']=[];page.click('#wecomRefresh');page.wait_for_function("document.querySelector('#wecomStatus').textContent.includes('人数未知')")
+        state['rows']=[];page.click('#wecomRefresh');expect(page.locator('#wecomStatus')).to_contain_text('人数未知')
         assert not page.locator('#wecomMetrics').inner_text()
-        state['status']=404;page.click('#wecomRefresh');page.wait_for_function("document.querySelector('#wecomStatus').textContent.includes('暂未启用')")
+        state['status']=404;page.click('#wecomRefresh');expect(page.locator('#wecomStatus')).to_contain_text('暂未启用')
         assert not page.locator('#wecomMetrics').inner_text()
         print('PASS unknown and not-deployed states')
         state['status']=200;state['rows']=[row(0,432)]
