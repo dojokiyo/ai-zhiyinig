@@ -1,0 +1,5 @@
+# Server-only scheduled endpoint. Built-in JWT verification disabled because this job
+# authenticates via a dedicated, random X-ZY-Sync-Token in the handler.
+[functions.wecom-sync]
+verify_jwt = false
+entrypoint = "./functions/wecom-sync/index.mjs"
