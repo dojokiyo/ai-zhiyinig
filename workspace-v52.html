@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://voxjttvkoyltybmganke.supabase.co; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<title>AI智营 · V5.2 云端工作台（开发预览）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#193e35;font:15px/1.6 system-ui,sans-serif}h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;border:1px solid #d9dfd4;border-radius:10px;background:#fffdf8;padding:10px 13px;min-height:44px;max-width:100%}button{cursor:pointer}.primary{color:white;background:#125349;border-color:#125349;font-weight:700}button:disabled{opacity:.55;cursor:wait}a{color:inherit}.shell{max-width:1120px;margin:auto;padding:30px 24px}.head{background:#073e35;color:#fff4d9;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;letter-spacing:1px}.head small{color:#dccead}.head button{color:#073e35}.card{background:#fffdf9;border:1px solid #e6e0d1;border-radius:16px;padding:22px;margin:14px 0}.login{max-width:460px;margin:8vh auto 0}.login h2{font-size:26px;margin-bottom:8px}.login form{margin:14px 0}.hint{font-size:13px;color:#62766c}.notice{background:#f0e8d5;color:#675a3a;padding:11px 14px;border-radius:10px;margin:12px 0}.error{color:#94362b;font-weight:600}.ok{color:#125349;font-weight:600}.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.formrow label,.login label{display:grid;gap:4px}.login label{margin:14px 0}.login input,.formrow input,.formrow select{width:100%}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;margin-top:12px;font-size:14px}th,td{padding:11px 9px;border-bottom:1px solid #ebe8dc}th{color:#62766c}.badge{background:#e4efe8;padding:4px 9px;color:#185044;border-radius:10px;font-size:13px}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button.active{background:#125349;color:#fff}.hidden,[hidden]{display:none!important}.msg{min-height:1.5em;margin-top:9px;overflow-wrap:anywhere}.muted{color:#62766c}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kpis .card{margin:0}.kpis b{font-size:27px;display:block}.foot{font-size:13px;margin:20px 0;color:#62766c}.rowbtn{min-height:40px;padding:6px 10px}
+@media(max-width:760px){.shell{padding:14px}.head{padding:14px}.card{padding:15px}.grid,.formrow{grid-template-columns:1fr}.kpis .card{padding:12px}.kpis b{font-size:22px}.tabs{overflow:auto;white-space:nowrap}}
+
+.wecom-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.metric{border:1px solid #e6e0d1;background:#f7f9f4;border-radius:14px;padding:16px;min-width:0}.metric small{display:block;color:#546c60;font-weight:600}.metric b{font-size:clamp(22px,4vw,32px);font-variant-numeric:tabular-nums;display:block;overflow-wrap:anywhere}.metric span{font-size:12px;color:#52685b;display:block}.delta-up{color:#136341!important}.delta-down{color:#a33e32!important}.wecom-subtitle{margin:14px 0 4px}.trend-list{display:grid;gap:8px;margin-top:14px}.trend-row{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:10px;align-items:center;font-size:13px}.bar-track{height:12px;background:#e8ede4;border-radius:20px;overflow:hidden}.bar-fill{display:block;height:100%;background:#3a8170;border-radius:20px}.trend-row strong{text-align:right;font-variant-numeric:tabular-nums}.wecom-warn{background:#f5e8cf;color:#71552b;padding:12px;border-radius:10px;margin:12px 0}.demo-banner{background:#f4dfb7;color:#62471e;padding:12px 18px;font-weight:700;border-radius:12px;margin-top:12px}.wecom-empty{color:#62766c;padding:10px 0}.wecom-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wecom-controls select{min-height:40px}.wecom-group-name{white-space:normal;overflow-wrap:anywhere;min-width:120px}.wecom-number{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:760px){.wecom-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px}.trend-row{grid-template-columns:50px minmax(0,1fr) 60px;gap:7px}.wecom-controls{width:100%}}
+</style></head>
+<body>
+<header class="head"><div><h1>AI智营 · 云端工作台</h1><small>V5.2 企微统计开发预览</small></div><button id="logout" type="button" hidden>退出登录</button></header>
+<main class="shell">
+<section id="login" class="card login"><h2>商家 / 员工统一登录</h2><p class="hint">使用现有 Supabase 授权账号。没有启用的工作区成员身份则无法进入。</p><form id="loginForm"><label>邮箱<input id="email" type="email" autocomplete="username" required maxlength="254"></label><label>密码<input id="password" type="password" autocomplete="current-password" required></label><button id="loginBtn" type="submit" class="primary">登录工作台</button></form><p class="error msg" id="loginMsg" role="status"></p><p class="hint">测试阶段：不要录入真实联系方式或儿童个人资料；请勿把密码发给任何人。</p><p><a href="crm.html">返回旧版模拟工作台</a></p></section>
+<section id="app" hidden>
+ <div class="card line"><div><h2 id="workspaceTitle">工作区</h2><p id="identity" class="hint"></p></div><label>切换商家 <select id="workspaceSelect" aria-label="切换商家"></select></label><button id="refresh" type="button">刷新云端数据</button></div>
+ <div class="notice">权限由 Supabase 数据库执行，而非仅隐藏页面。店主 / 管理员可看本商家客户，员工仅能看分配给自己的客户及其任务。旧版报名审核仍独立，不在此处读取或修改。</div>
+ <div class="kpis"><div class="card"><small>已载入客户</small><b id="countCustomers">—</b></div><div class="card"><small>待办任务</small><b id="countPending">—</b></div><div class="card"><small>已完成任务</small><b id="countDone">—</b></div></div>
+ <p id="appMsg" class="msg" role="status"></p>
+ <div class="tabs" aria-label="业务模块"><button id="customersTab" class="active" aria-controls="customersPanel" type="button">客户中心</button><button id="tasksTab" aria-controls="tasksPanel" type="button">跟进任务</button><button id="wecomTab" aria-controls="wecomPanel" type="button" hidden>企微数据</button></div>
+ <section id="customersPanel">
+  <div class="card"><h3>新增测试客户</h3><form id="customerForm"><div class="formrow"><label>模拟昵称<input id="customerName" maxlength="80" required placeholder="如 测试客户A"></label><label>来源<select id="source"><option>其他</option><option>小红书</option><option>抖音</option><option>企业微信</option><option>到店</option></select></label><label>负责人<select id="assignee" required></select></label></div><label>兴趣标签（可选）<input id="tags" maxlength="200" placeholder="亲子，非遗"></label><button id="addCustomer" class="primary" type="submit">保存到云端测试区</button></form></div>
+  <div class="card"><div class="line"><h3>我有权限查看的客户</h3><small class="hint">最多显示最近 100 条</small></div><div id="customersList" class="scroll"></div></div>
+ </section>
+ <section id="tasksPanel" hidden>
+  <div class="card"><h3>新增跟进任务</h3><form id="taskForm"><div class="formrow"><label>客户<select id="taskCustomer" required></select></label><label>跟进事项<input id="taskContent" maxlength="200" required></label><label>计划日期<input id="dueDate" type="date" required></label></div><button id="addTask" class="primary" type="submit">保存任务</button></form></div>
+  <div class="card"><div class="line"><h3>可见的跟进任务</h3><small class="hint">最多显示最近 100 条</small></div><div id="tasksList" class="scroll"></div></div>
+ </section>
+ <section id="wecomPanel" hidden>
+ <div class="card"><div class="line"><div><h3>企微私域数据中心</h3><p class="hint">仅统计企业授权的指定员工及福利群</p></div><button id="wecomRefresh" type="button">刷新统计</button></div><p id="wecomStatus" class="msg" role="status">等待企业授权和首次同步；没有数据不代表人数为 0。</p><div id="wecomMetrics"></div><div id="wecomWarning"></div></div>
+ <div class="card"><div class="line"><div><h3>客户数量趋势</h3><p class="hint">去重在册客户总数 · 仅同一授权范围</p></div><label class="wecom-controls">统计区间 <select id="wecomRange" aria-label="统计区间"><option value="7">最近 7 天</option><option value="14">最近 14 天</option><option value="30" selected>最近 30 天</option></select></label></div><div id="wecomTrend"></div></div>
+ <div class="card"><h3>福利群人数</h3><p class="hint">群成员人次含员工与跨群重复，不是去重客户人数。</p><div id="wecomGroups" class="scroll"></div></div>
+ <div class="card"><h3>每日统计及净变化</h3><p class="hint">仅与上一自然日的同范围快照比较；缺少历史时显示 —。净变化不等于新增客户或新入群人数。</p><div id="wecomHistory" class="scroll"></div></div>
+ <p class="hint">仅显示汇总，不展示客户 ID、聊天内容、成员资料或密钥。</p>
+ </section>
+ <p class="foot"><a href="crm.html">旧版模拟工作台</a> ｜ <a href="admin.html">旧版报名审核（仍需独立登录）</a> ｜ 新版未导入旧客户档案，未连接企业微信。</p>
+</section></main>
+<script>
+'use strict';
+const BASE="https://voxjttvkoyltybmganke.supabase.co",KEY="sb_publishable_rUz1QqF8EkPTdWfmH3bGZg_UkOdwluF";
+const $=id=>document.getElementById(id);
+let token='',uid='',memberships=[],workspaces=[],active=null,members=[],customers=[],tasks=[],epoch=0,busy=false,expiry=0,activePanel='customers';
+const roleNames={owner:'店主',admin:'管理员',staff:'员工'};
+const dateToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const validUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const qs=params=>new URLSearchParams(params).toString();
+class ApiError extends Error{constructor(status,path){super('request failed');this.status=status;this.path=path}}
+async function request(path,{method='GET',body,auth=token}={}){
+ const headers={apikey:KEY,'Content-Type':'application/json'};
+ if(auth)headers.Authorization='Bearer '+auth;
+ if(method!=='GET'&&path.startsWith('/rest/v1/'))headers.Prefer='return=representation';
+ const res=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw new ApiError(res.status,path);
+ if(res.status===204)return null;
+ const raw=await res.text();return raw?JSON.parse(raw):null;
+}
+function options(select,list,chosen=''){select.replaceChildren();for(const [id,label] of list){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}if(list.some(x=>x[0]===chosen))select.value=chosen}
+function setMsg(id,message,error=false){$(id).textContent=message;$(id).classList.toggle('error',error);$(id).classList.toggle('ok',!error)}
+function resetData(){resetWecom();members=[];customers=[];tasks=[];$('customersList').replaceChildren();$('tasksList').replaceChildren();for(const id of ['countCustomers','countPending','countDone'])$(id).textContent='—';$('assignee').replaceChildren();$('taskCustomer').replaceChildren();$('customerForm').reset();$('taskForm').reset();$('dueDate').value=dateToday()}
+function clearSession(message=''){
+ setPanel('customers');$('wecomTab').hidden=true;$('wecomRefresh').disabled=false;++epoch;token='';uid='';memberships=[];workspaces=[];active=null;busy=false;clearTimeout(expiry);resetData();$('workspaceSelect').replaceChildren();$('workspaceTitle').textContent='工作区';$('identity').textContent='';$('app').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('password').value='';$('loginBtn').disabled=false;$('appMsg').textContent='';setMsg('loginMsg',message,!!message)
+}
+function logout(message=''){
+ const old=token;clearSession(message);if(old)request('/auth/v1/logout?scope=local',{method:'POST',body:{},auth:old}).catch(()=>{});
+}
+function handle(e,operation){
+ if(e?.status===401){logout('登录已失效，请重新登录。');return}
+ if(e?.status===403){setMsg('appMsg','当前账号无权执行此操作。请联系店主管理权限。',true);return}
+ if(e?.status===404){setMsg('appMsg','接口尚不可用。请先完成 V5.1 数据库初始化并刷新。',true);return}
+ setMsg('appMsg',operation+'未能确认成功，请先刷新核对，不要重复提交。',true);
+}
+function setBusy(value){busy=value;for(const id of ['refresh','addCustomer','addTask','workspaceSelect'])$(id).disabled=value;for(const b of $('tasksList').querySelectorAll('button'))b.disabled=value}
+function assertWork(){if(!token||!active||!validUuid(active.workspace_id)||busy)throw Error('not ready');return active.workspace_id}
+function getMemberships(user,auth){return request('/rest/v1/zy_v5_members?'+qs({select:'workspace_id,user_id,display_name,role,active',user_id:'eq.'+user,active:'eq.true'}),{auth})}
+function workspaceQuery(table,w,columns,extra={}){return request('/rest/v1/'+table+'?'+qs({select:columns,workspace_id:'eq.'+w,...extra}))}
+async function activate(w){
+ const found=memberships.find(x=>x.workspace_id===w&&x.active===true);if(!found||!validUuid(w)||!token)return;
+ const gen=++epoch;active=null;resetData();$('wecomTab').hidden=true;const prior=activePanel;setPanel('customers');$('wecomRefresh').disabled=false;setBusy(true);
+ $('workspaceTitle').textContent=workspaces.find(x=>x.id===w)?.name||'已授权工作区';
+ $('identity').textContent=found.display_name+' · '+(roleNames[found.role]||'未知身份');setMsg('appMsg','正在读取授权范围内的数据…');
+ try{
+  // 每次刷新都检查成员仍启用，不能依赖之前的界面状态。
+  const fresh=await getMemberships(uid,token);if(gen!==epoch)return;
+  const verified=fresh?.find(x=>x.workspace_id===w&&x.active===true);
+  if(!verified){logout('此工作区权限已停用，请联系管理员。');return}
+  active=verified;memberships=fresh;$('identity').textContent=verified.display_name+' · '+(roleNames[verified.role]||'未知身份');
+  const answers=await Promise.all([workspaceQuery('zy_v5_members',w,'user_id,display_name,role,active'),workspaceQuery('zy_v5_customers',w,'id,workspace_id,assigned_to,display_name,source,tags',{order:'created_at.desc',limit:'100'}),workspaceQuery('zy_v5_tasks',w,'id,workspace_id,customer_id,content,due_on,status',{order:'due_on.asc',limit:'100'})]);
+  if(gen!==epoch)return;
+  if(answers.some(x=>!Array.isArray(x)))throw Error('unexpected data');
+  [members,customers,tasks]=answers;render();setMsg('appMsg','云端数据已刷新。此处为测试工作区。');if(prior==='wecom'&&maySeeWecom()){setPanel('wecom');await loadWecomStats()}
+ }catch(e){if(gen===epoch){active=null;resetData();$('wecomTab').hidden=true;setPanel('customers');handle(e,'读取')}}finally{if(gen===epoch)setBusy(false)}
+}
+function render(){
+ $('wecomTab').hidden=!maySeeWecom();if(!maySeeWecom()&&activePanel==='wecom')setPanel('customers');
+ $('countCustomers').textContent=customers.length;$('countPending').textContent=tasks.filter(t=>t.status==='pending').length;$('countDone').textContent=tasks.filter(t=>t.status==='completed').length;
+ const visibleMembers=members.filter(x=>x.active&&(active.role!=='staff'||x.user_id===uid));
+ options($('assignee'),visibleMembers.map(x=>[x.user_id,x.display_name]),uid);
+ options($('taskCustomer'),customers.map(x=>[x.id,x.display_name]));
+ $('customersList').innerHTML=customers.length?'<table><thead><tr><th>测试昵称</th><th>来源</th><th>负责人</th><th>标签</th></tr></thead><tbody>'+customers.map(c=>'<tr><td>'+esc(c.display_name)+'</td><td>'+esc(c.source)+'</td><td>'+esc(members.find(m=>m.user_id===c.assigned_to)?.display_name||'未知 / 已停用')+'</td><td>'+esc(c.tags||'—')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">暂无可见测试客户。可以添加一位虚拟客户。</p>';
+ $('tasksList').innerHTML=tasks.length?'<table><thead><tr><th>客户</th><th>跟进事项</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>'+tasks.map((t,i)=>'<tr><td>'+esc(customers.find(c=>c.id===t.customer_id)?.display_name||'客户未载入')+'</td><td>'+esc(t.content)+'</td><td>'+esc(t.due_on)+'</td><td><span class="badge">'+(t.status==='completed'?'已完成':'待办')+'</span></td><td><button class="rowbtn" id="toggle'+i+'" type="button">'+(t.status==='completed'?'重新打开':'完成')+'</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">暂无可见任务。</p>';
+ tasks.forEach((t,i)=>$('toggle'+i).onclick=()=>changeTask(t));
+}
+async function writeAndRefresh(path,method,body,label){
+ if(busy)return;const w=assertWork(),gen=epoch;setBusy(true);setMsg('appMsg','正在保存…');
+ try{const result=await request(path,{method,body});if(gen!==epoch)return;if(!Array.isArray(result)||result.length!==1||!validUuid(result[0].id))throw Error('write not confirmed');await activate(w)}catch(e){if(gen===epoch)handle(e,label)}finally{if(gen===epoch)setBusy(false)}
+}
+async function changeTask(t){
+ if(!validUuid(t.id)||!active||t.workspace_id!==active.workspace_id)return;
+ await writeAndRefresh('/rest/v1/zy_v5_tasks?'+qs({id:'eq.'+t.id,workspace_id:'eq.'+active.workspace_id}),'PATCH',{status:t.status==='completed'?'pending':'completed'},'任务状态更新')
+}
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if($('loginBtn').disabled)return;
+ const gen=++epoch;$('loginBtn').disabled=true;setMsg('loginMsg','正在登录…');
+ try{
+  const result=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('email').value.trim(),password:$('password').value},auth:''});
+  $('password').value='';
+  if(gen!==epoch)return;
+  if(!result?.access_token||!validUuid(result.user?.id))throw Error('invalid session');
+  token=result.access_token;uid=result.user.id;
+  const list=await getMemberships(uid,token);if(gen!==epoch)return;
+  if(!Array.isArray(list)||!list.some(m=>m.active&&validUuid(m.workspace_id)&&Object.hasOwn(roleNames,m.role))){logout('此账号未获得工作区权限，请联系管理员。');return}
+  memberships=list.filter(m=>m.active&&validUuid(m.workspace_id)&&Object.hasOwn(roleNames,m.role));
+  workspaces=await request('/rest/v1/zy_v5_workspaces?'+qs({select:'id,name'}));if(gen!==epoch)return;
+  if(!Array.isArray(workspaces))throw Error('invalid workspaces');
+  memberships=memberships.filter(m=>workspaces.some(w=>w.id===m.workspace_id));
+  if(!memberships.length){logout('没有可用的工作区，请联系管理员。');return}
+  $('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;setMsg('loginMsg','');
+  options($('workspaceSelect'),memberships.map(m=>[m.workspace_id,workspaces.find(w=>w.id===m.workspace_id).name]),memberships[0].workspace_id);
+  clearTimeout(expiry);const seconds=Number(result.expires_in)||3600;expiry=setTimeout(()=>logout('会话已到期，请重新登录。'),Math.max(1,Math.min(seconds-5,3600))*1000);
+  await activate(memberships[0].workspace_id);
+ }catch(e){if(gen!==epoch)return;const msg=(e?.status===400||e?.status===401)?'登录失败，请核对邮箱及密码。':e?.status===403?'当前账号未获访问权限。':e?.status===404?'V5.1 数据库接口尚未初始化，请先联系管理员。':'无法连接或验证权限。请稍后重新登录。';logout(msg)}
+ finally{if(gen===epoch){$('password').value='';$('loginBtn').disabled=false}}
+};
+$('logout').onclick=()=>logout();$('workspaceSelect').onchange=()=>activate($('workspaceSelect').value);$('refresh').onclick=()=>{if(active)activate(active.workspace_id)};
+function maySeeWecom(){return !!(token&&active?.active===true&&validUuid(active.workspace_id)&&['owner','admin'].includes(active.role))}
+function setPanel(panel){if(panel==='wecom'&&!maySeeWecom())return;activePanel=panel;for(const name of ['customers','tasks','wecom']){$(name+'Panel').hidden=name!==panel;$(name+'Tab').classList.toggle('active',name===panel)}}
+
+/* Aggregate dashboard rendering shared verbatim with the independent offline demo. */
+function shDateLocal(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')}
+function shiftDay(day,delta){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)}
+function validDay(day){if(typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day))return false;const d=new Date(day+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===day}
+function count(x,max=2147483647){return Number.isSafeInteger(x)&&x>=0&&x<=max}
+function validSnapshot(s,w,now=Date.now()){
+ if(!s||s.workspace_id!==w||s.source!=='wecom_official'||typeof s.scope_tag!=='string'||! /^[0-9a-f]{64}$/.test(s.scope_tag)||!validDay(s.stat_date)||typeof s.captured_at!=='string')return false;
+ const captured=new Date(s.captured_at);
+ if(!Number.isFinite(+captured)||+captured>now+300000||shDateLocal(captured)!==s.stat_date)return false;
+ if(!count(s.employee_count,100)||s.employee_count<1||!count(s.customer_total)||!count(s.group_count,100)||!count(s.member_total)||!Array.isArray(s.group_counts)||s.group_counts.length!==s.group_count)return false;
+ const names=new Set();let sum=0;for(const g of s.group_counts){if(!g||Object.keys(g).length!==2||typeof g.alias!=='string'||!g.alias.trim()||g.alias.length>120||names.has(g.alias)||!count(g.members,1000000))return false;names.add(g.alias);sum+=g.members}return sum===s.member_total;
+}
+function snapshotModel(rows,w,now=Date.now()){
+ if(!Array.isArray(rows)||rows.some(s=>!validSnapshot(s,w,now)))throw Error('invalid aggregate');
+ const seen=new Set();for(const s of rows){const k=s.scope_tag+':'+s.stat_date;if(seen.has(k))throw Error('duplicate aggregate');seen.add(k)}
+ const sorted=[...rows].sort((a,b)=>Date.parse(b.captured_at)-Date.parse(a.captured_at));const latest=sorted[0];if(!latest)return null;
+ const history=sorted.filter(s=>s.scope_tag===latest.scope_tag).sort((a,b)=>b.stat_date.localeCompare(a.stat_date));const dates=new Map(history.map(s=>[s.stat_date,s]));
+ return {latest,history,dates,scopeExcluded:sorted.length-history.length,stale:now-Date.parse(latest.captured_at)>36*3600000};
+}
+const fmt=n=>new Intl.NumberFormat('zh-CN').format(n);
+const delta=(model,s,key)=>{const prev=model.dates.get(shiftDay(s.stat_date,-1));return prev?s[key]-prev[key]:null};
+function deltaLabel(n){return n===null?'—':(n>0?'+':'')+fmt(n)}
+function deltaClass(n){return n===null||n===0?'':n>0?'delta-up':'delta-down'}
+let wecomModel=null;
+function resetWecom(){wecomModel=null;for(const id of ['wecomMetrics','wecomWarning','wecomTrend','wecomGroups','wecomHistory'])$(id).replaceChildren();$('wecomStatus').textContent='等待企业授权和首次同步；没有数据不代表人数为 0。'}
+function renderWecom(model,{demo=false}={}){
+ wecomModel=model;if(!model){$('wecomStatus').textContent='尚无官方同步记录，人数未知。';for(const id of ['wecomTrend','wecomGroups','wecomHistory'])$(id).innerHTML='<p class="wecom-empty">暂无已验证数据。</p>';return}
+ const {latest}=model;
+ $('wecomStatus').textContent=(demo?'模拟快照时间：':'最近同步：')+new Date(latest.captured_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
+ const metrics=[['去重在册客户','customer_total'],['指定福利群','group_count'],['群成员人次','member_total'],['授权范围员工','employee_count']];
+ $('wecomMetrics').innerHTML='<div class="wecom-kpis">'+metrics.map(([label,key])=>{const n=delta(model,latest,key);return '<div class="metric"><small>'+label+'</small><b>'+fmt(latest[key])+'</b><span class="'+deltaClass(n)+'">较上一自然日 '+deltaLabel(n)+'</span></div>'}).join('')+'</div>';
+ const warnings=[];if(model.stale&&!demo)warnings.push('最新数据超过 36 小时，请检查同步任务，勿视为实时统计。');if(model.scopeExcluded)warnings.push('已隔离不同授权范围的历史数据，避免错误比较。');if(!model.dates.has(shiftDay(latest.stat_date,-1)))warnings.push('缺少上一自然日的同范围快照，无法计算当日净变化。');
+ $('wecomWarning').innerHTML=warnings.length?'<p class="wecom-warn">'+warnings.join(' ')+'</p>':'';
+ const groups=[...latest.group_counts].sort((a,b)=>b.members-a.members||a.alias.localeCompare(b.alias,'zh-CN'));
+ $('wecomGroups').innerHTML=groups.length?'<table><thead><tr><th>福利群（配置别名）</th><th class="wecom-number">成员数</th></tr></thead><tbody>'+groups.map(g=>'<tr><td class="wecom-group-name">'+esc(g.alias)+'</td><td class="wecom-number">'+fmt(g.members)+'</td></tr>').join('')+'</tbody></table>':'<p class="wecom-empty">当前授权范围无指定福利群。</p>';
+ renderWecomRange();
+}
+function renderWecomRange(){
+ const m=wecomModel;if(!m)return;const days=[7,14,30].includes(Number($('wecomRange').value))?Number($('wecomRange').value):30;const start=shiftDay(m.latest.stat_date,1-days);
+ const rows=m.history.filter(s=>s.stat_date>=start&&s.stat_date<=m.latest.stat_date);const max=Math.max(1,...rows.map(s=>s.customer_total));
+ $('wecomTrend').innerHTML='<div class="trend-list" aria-label="去重在册客户趋势">'+[...rows].reverse().map(s=>'<div class="trend-row"><span>'+esc(s.stat_date.slice(5))+'</span><div class="bar-track" aria-hidden="true"><i class="bar-fill" style="width:'+Math.round(s.customer_total/max*1000)/10+'%"></i></div><strong>'+fmt(s.customer_total)+'</strong></div>').join('')+'</div><p class="hint wecom-subtitle">图表仅显示已同步日期；空缺不补零。区间以最近一条快照日期为准。</p>';
+ $('wecomHistory').innerHTML='<table><thead><tr><th>日期</th><th>去重客户</th><th>客户净变化</th><th>福利群</th><th>群成员人次</th><th>人次净变化</th></tr></thead><tbody>'+rows.map(s=>{const c=delta(m,s,'customer_total'),g=delta(m,s,'member_total');return '<tr><td>'+esc(s.stat_date)+'</td><td>'+fmt(s.customer_total)+'</td><td class="'+deltaClass(c)+'">'+deltaLabel(c)+'</td><td>'+fmt(s.group_count)+'</td><td>'+fmt(s.member_total)+'</td><td class="'+deltaClass(g)+'">'+deltaLabel(g)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+async function loadWecomStats(){
+ if(!token||!maySeeWecom()||!active||$('wecomRefresh').disabled)return;
+ const gen=epoch,w=active.workspace_id;$('wecomRefresh').disabled=true;resetWecom();$('wecomStatus').textContent='正在验证权限并读取企微汇总统计…';
+ try{
+ const fresh=await getMemberships(uid,token);if(gen!==epoch)return;
+ const member=Array.isArray(fresh)&&fresh.find(x=>x.workspace_id===w&&x.active===true);
+ if(!member){logout('此工作区权限已停用，请联系管理员。');return}
+ active=member;memberships=fresh;$('identity').textContent=member.display_name+' · '+(roleNames[member.role]||'未知身份');
+ if(!maySeeWecom()){$('wecomTab').hidden=true;setPanel('customers');setMsg('appMsg','当前身份没有查看企微统计权限。',true);return}
+ const fields='workspace_id,stat_date,captured_at,scope_tag,employee_count,customer_total,group_count,member_total,group_counts,source';
+ const all=await workspaceQuery('zy_v5_wecom_snapshots',w,fields,{order:'captured_at.desc',limit:'128'});
+ if(gen!==epoch||!maySeeWecom())return;
+ renderWecom(snapshotModel(all,w));
+ }catch(e){if(gen!==epoch)return;resetWecom();$('wecomStatus').textContent=e?.status===401?'登录已失效，请重新登录。':e?.status===403?'此账号没有查看企微统计权限。':e?.status===404||e?.status===400?'统计接口暂未启用，等待企业授权与服务端部署。':'尚无法读取或验证统计，请稍后刷新；不使用猜测值。';if(e?.status===401)logout('登录已失效，请重新登录。')}finally{if(gen===epoch)$('wecomRefresh').disabled=false}
+}
+$('customersTab').onclick=()=>setPanel('customers');$('tasksTab').onclick=()=>setPanel('tasks');$('wecomTab').onclick=()=>{setPanel('wecom');loadWecomStats()};$('wecomRefresh').onclick=()=>loadWecomStats();$('wecomRange').onchange=()=>renderWecomRange();
+$('customerForm').onsubmit=async e=>{e.preventDefault();if(busy||!active)return;const name=$('customerName').value.trim(),assigned=$('assignee').value;const source=$('source').value,tags=$('tags').value.trim();if(!name||!validUuid(assigned)||!members.some(m=>m.user_id===assigned&&m.active)){setMsg('appMsg','请输入测试昵称并选择有效负责人。',true);return}
+ await writeAndRefresh('/rest/v1/zy_v5_customers','POST',{workspace_id:active.workspace_id,assigned_to:assigned,display_name:name,source,tags},'客户保存')};
+$('taskForm').onsubmit=async e=>{e.preventDefault();if(busy||!active)return;const customer=$('taskCustomer').value,content=$('taskContent').value.trim(),due=$('dueDate').value;if(!customers.some(c=>c.id===customer)||!content||!due){setMsg('appMsg','请选择可见客户并填写跟进内容和日期。',true);return}
+ await writeAndRefresh('/rest/v1/zy_v5_tasks','POST',{workspace_id:active.workspace_id,customer_id:customer,content,due_on:due,status:'pending'},'任务保存')};
+$('dueDate').value=dateToday();
+</script></body></html>
