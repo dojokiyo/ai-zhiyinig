@@ -1,0 +1,32 @@
+name: V5.2 isolated PostgreSQL permission acceptance
+on:
+  push:
+    branches:
+      - dojo/v52-rls-acceptance
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Public source checkout (exact commit, no credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch dojo/v52-rls-acceptance https://github.com/dojokiyo/ai-zhiyinig.git source
+          cd source
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Execute actual migrations in disposable local PostgreSQL (synthetic test roles only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemctl start postgresql
+          sudo -u postgres createdb zy_v52_acceptance
+          d="$(mktemp -d)"
+          chmod 755 "$d"
+          mkdir "$d/sql" "$d/tests"
+          cp source/sql/v5-workspace.sql source/sql/v5-wecom.sql "$d/sql/"
+          cp source/tests/wecom-rls-isolated.sql "$d/tests/"
+          sudo -u postgres psql -d zy_v52_acceptance -v ON_ERROR_STOP=1 -f "$d/tests/wecom-rls-isolated.sql"
+          sudo -u postgres dropdb zy_v52_acceptance
