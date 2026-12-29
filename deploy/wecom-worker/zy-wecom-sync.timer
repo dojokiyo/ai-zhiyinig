@@ -1,0 +1,10 @@
+[Unit]
+Description=Run authorized WeCom aggregate sync daily
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Asia/Shanghai
+Persistent=false
+Unit=zy-wecom-sync.service
+
+[Install]
+WantedBy=timers.target
