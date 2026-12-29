@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'"><title>AI智营 V5.3 · 三店口碑与整改中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#193e35;font:15px/1.6 system-ui,sans-serif}h1,h2,h3,p{margin:0}header{background:#073e35;color:#fff4d9;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}header h1{font-size:24px}header small{color:#d6cdb6}.badge{display:inline-block;background:#e1eee6;color:#165545;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700}.shell{max-width:1280px;margin:auto;padding:22px}.card{background:#fffdf8;border:1px solid #e6dfd0;border-radius:16px;padding:18px;margin-bottom:14px}.lead{background:#f3e8cf;color:#67522b;border-radius:12px;padding:13px 16px;margin:12px 0}.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#5a7165;font-size:13px}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.controls label{display:flex;gap:6px;align-items:center}button,input,select{font:inherit;color:inherit;border:1px solid #d9dfd4;border-radius:10px;background:white;padding:9px 12px;min-height:44px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.primary{color:#fff;background:#125349;border-color:#125349;font-weight:700}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.metric{background:#fffdf8;border:1px solid #e6dfd0;border-radius:15px;padding:16px;min-width:0}.metric b{font-size:30px;display:block;font-variant-numeric:tabular-nums}.metric small{color:#5a7165}.metric.hot b{color:#a33b31}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.barrow{display:grid;grid-template-columns:minmax(80px,110px) 1fr 35px;gap:10px;align-items:center;margin:10px 0}.bar{height:12px;background:#e7ece3;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#39816d;border-radius:20px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;white-space:nowrap}th,td{border-bottom:1px solid #eee8da;padding:10px 8px;vertical-align:top}th{color:#597267;background:#f8f7f0}td.wrap{white-space:normal;min-width:130px;max-width:230px;overflow-wrap:anywhere}.tag{display:inline-block;border-radius:9px;background:#e6efe6;padding:3px 7px;margin:2px;font-size:12px}.error{color:#a13228}.ok{color:#196349}.status{min-height:1.6em;margin-top:8px;overflow-wrap:anywhere}.smallbtn{min-height:35px;padding:5px 8px;font-size:13px}.foot{font-size:13px;color:#62766c;margin:18px 0}.tasktext{overflow-wrap:anywhere;white-space:normal}select{max-width:100%}[hidden]{display:none!important}
+@media(max-width:760px){.shell{padding:13px}.card{padding:13px}header{padding:15px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:12px}.metric b{font-size:25px}.grid{grid-template-columns:1fr}.controls label{width:100%;justify-content:space-between}.controls label select{flex:1;max-width:72%}input[type=file]{width:100%}}
+.store-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 4px}.store-module{display:block;min-width:0;text-align:left;padding:16px;border:1px solid #d7ded3;background:#f8faf5;border-radius:14px;overflow-wrap:anywhere}.store-module b,.store-module small{display:block}.store-module b{font-size:18px}.store-module small{margin-top:5px;font-size:12px;color:#597267}.store-module[aria-pressed=true]{background:#125349;border-color:#125349;color:#fff}.store-module[aria-pressed=true] small{color:#e4efe8}.private-notice{color:#835b24;background:#f7eddb;padding:10px 13px;border-radius:10px;font-size:13px;margin:9px 0}@media(max-width:760px){.store-nav{gap:6px}.store-module{padding:9px 7px}.store-module b{font-size:14px}.store-module small{font-size:11px}}</style></head><body><header><div><h1>AI智营 · 顾客口碑与整改中心</h1><small>V5.3 · 三门店口碑管理 · 美团／大众点评</small></div><span class="badge">本机离线预览</span></header>
+<main class="shell">
+<section class="card"><div class="line"><div><h2>导入评价报表</h2><p class="muted">在美团开店宝「评价下载」导出 .xlsx，再选择文件。可以重复导入多家门店。</p></div><div class="controls"><button id="restoreSeed" type="button" hidden>恢复预载报表</button><button id="demo" type="button">体验虚构样例</button></div></div><div class="lead">本页不会联网，不上传顾客资料。只使用评价日期、门店、平台、评分、评价编号和问题分类，不保留原文、用户昵称、头像或等级。</div><div class="controls"><label>官方 Excel <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><button class="primary" id="import" type="button">导入并分析</button><button id="clear" type="button">清空本次数据</button></div><p id="privateNotice" class="private-notice" hidden></p><p id="status" role="status" class="status">等待导入官方报表。未导入不代表没有差评。</p></section>
+<section id="dash" hidden><div class="card"><div class="line"><h2>门店独立模块</h2><span class="muted">选择门店后仅显示该店统计、评价和整改任务</span></div><div id="storeTabs" class="store-nav" role="group" aria-label="选择门店模块"></div><select id="shop" aria-label="当前门店" hidden></select></div><div class="card"><div class="line"><div><h2>经营分析 · <span id="activeStore">—</span></h2><p id="officialStore" class="muted"></p></div><span id="scope" class="badge"></span></div><div class="controls"><label>平台 <select id="platform"></select></label><label>星级 <select id="threshold"><option value="3">3星及以下</option><option value="2">2星及以下</option><option value="4">4星及以下</option><option value="5">全部评价</option></select></label><label>回复状态 <select id="reply"><option value="">全部</option><option>未回复</option><option>已回复</option><option>未知</option></select></label></div><p id="dateRange" class="muted"></p><div class="kpis"><div class="metric"><small>本店已导入（当前平台）</small><b id="count">—</b></div><div class="metric hot"><small>3星及以下</small><b id="negative">—</b></div><div class="metric"><small>低分未回复</small><b id="unreplied">—</b></div><div class="metric"><small>本店待处理整改任务</small><b id="openTasks">—</b></div></div><p class="muted">仅统计本次导入记录；若导出时已筛选低分，不能将其算作全部门店评价或真实差评率。</p></div>
+<div class="grid"><section class="card"><h3>问题分类分布</h3><p class="muted">按当前筛选；一条评价可涉及多类问题，人次非互斥。采用本地关键词和分项评分规则，不是模型判断，需人工核实。</p><div id="categories"></div></section><section class="card"><h3>门店整改建议</h3><div id="advice"></div></section></div>
+<section class="card"><div class="line"><h3>评价待办清单</h3><span id="filteredCount" class="muted"></span></div><div class="scroll" id="reviews"></div><div class="controls"><button id="prev" type="button">上一页</button><span id="pageNumber"></span><button id="next" type="button">下一页</button></div><p class="muted">使用平台、门店、日期和评价 ID 到开店宝查看原文与人工回复，页面不会代发消息。</p></section>
+<section class="card"><div class="line"><h3>本店整改任务（本次会话）</h3><button id="export" class="primary" type="button">下载本店脱敏整改 CSV</button></div><p class="muted">只导出当前选中门店经营整改所需字段，不导出原文、评价ID、昵称、头像、用户等级或个人联系方式。任务不自动发送，请由负责人在门店执行。</p><div id="tasks" class="scroll"></div></section>
+</section><p class="foot">独立预览 · 未接入企微、API、正式数据库或现有工作台。若需多人协作、任务追踪和长期保存，须另行审核公司权限与数据存储。</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const MAX_FILE=10*1024*1024, MAX_XML=32*1024*1024, MAX_ROWS=5000;
+const required=['评价时间','评价ID','评价门店','门店美团ID','平台','评价详情','星级分','口味分','环境分','服务分','回复状态'];
+const allowed=new Set([...required,'投诉状态','菜品标签','服务标签','环境标签']);
+function fail(m){throw Error(m)}
+function read16(d,o){if(o<0||o+2>d.byteLength)fail('压缩包不完整');return d.getUint16(o,true)}
+function read32(d,o){if(o<0||o+4>d.byteLength)fail('压缩包不完整');return d.getUint32(o,true)}
+function unzipIndex(bytes){
+ if(bytes.length>MAX_FILE||bytes.length<22)fail('文件大小异常（上限10MB）');const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let end=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(read32(d,i)===0x06054b50&&i+22+read16(d,i+20)===bytes.length){end=i;break}}
+ if(end<0||read16(d,end+4)||read16(d,end+6))fail('不是受支持的单卷 XLSX 文件');
+ const n=read16(d,end+10),size=read32(d,end+12),offset=read32(d,end+16);if(n<1||n>200||size===0xffffffff||offset+size>end)fail('不支持此压缩包结构');
+ let p=offset,items=new Map(),total=0;const decoder=new TextDecoder('utf-8',{fatal:true});
+ for(let k=0;k<n;k++){if(p+46>offset+size||read32(d,p)!==0x02014b50)fail('压缩目录损坏');const flags=read16(d,p+8),method=read16(d,p+10),compressed=read32(d,p+20),plain=read32(d,p+24),nameLen=read16(d,p+28),extra=read16(d,p+30),comment=read16(d,p+32),local=read32(d,p+42);if(p+46+nameLen+extra+comment>offset+size||flags&1||![0,8].includes(method)||plain>MAX_XML||compressed>MAX_FILE||local+30>offset)fail('压缩包异常或加密');
+ const name=decoder.decode(bytes.subarray(p+46,p+46+nameLen));if(name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||items.has(name))fail('文件路径异常');
+ if(read32(d,local)!==0x04034b50||read16(d,local+8)!==method)fail('文件头损坏');const start=local+30+read16(d,local+26)+read16(d,local+28);if(start+compressed>offset)fail('压缩数据越界');total+=plain;if(total>MAX_XML)fail('解压后文件超过安全上限');items.set(name,{method,plain,compressed,start});p+=46+nameLen+extra+comment;
+ }return items;
+}
+async function xmlOf(bytes,items,name,optional=false){
+ const e=items.get(name);if(!e){if(optional)return null;fail('缺少 Excel 工作表结构')}
+ let raw=bytes.subarray(e.start,e.start+e.compressed);
+ if(e.method===8){if(typeof DecompressionStream!=='function')fail('当前浏览器不支持 XLSX 解压，请使用新版 Chrome');let reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let chunks=[],size=0;try{while(true){const v=await reader.read();if(v.done)break;size+=v.value.length;if(size>e.plain||size>MAX_XML){await reader.cancel();fail('解压数据异常')}chunks.push(v.value)}}finally{reader.releaseLock()}if(size!==e.plain)fail('解压长度不一致');raw=new Uint8Array(size);let pos=0;for(const chunk of chunks){raw.set(chunk,pos);pos+=chunk.length}}
+ if(raw.length!==e.plain)fail('表格内容损坏');const str=new TextDecoder('utf-8',{fatal:true}).decode(raw);if(/<!DOCTYPE|<!ENTITY/i.test(str))fail('不允许外部 XML 实体');
+ const doc=new DOMParser().parseFromString(str,'application/xml');if(doc.getElementsByTagName('parsererror').length)fail('Excel XML 无法解析');return doc;
+}
+const elements=(root,local)=>Array.from(root.getElementsByTagNameNS('*',local));
+const textOf=(root,local)=>elements(root,local).map(x=>x.textContent||'').join('');
+function colnum(ref){const m=/^([A-Z]{1,3})[1-9][0-9]*$/.exec(ref||'');if(!m)return -1;let n=0;for(const c of m[1])n=n*26+c.charCodeAt(0)-64;return n-1}
+async function parseXlsx(file){
+ if(!/\.xlsx$/i.test(file.name))fail('请选择官方导出的 .xlsx 文件');if(file.size>MAX_FILE)fail('文件超过10MB，请分批导出');const bytes=new Uint8Array(await file.arrayBuffer()),idx=unzipIndex(bytes);
+ const wb=await xmlOf(bytes,idx,'xl/workbook.xml'),sheets=elements(wb,'sheet');if(sheets.length!==1)fail('仅接受官方单工作表评价报表');
+ const sheet=sheets[0],rid=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
+ const rels=await xmlOf(bytes,idx,'xl/_rels/workbook.xml.rels');const rel=elements(rels,'Relationship').find(e=>e.getAttribute('Id')===rid);
+ if(!rel||rel.getAttribute('TargetMode')==='External')fail('工作表路径无效');let target=rel.getAttribute('Target')||'';target=target.startsWith('/')?target.slice(1):'xl/'+target;if(!/^xl\/worksheets\/sheet[0-9]+\.xml$/.test(target))fail('工作表路径不受支持');
+ const stringsDoc=await xmlOf(bytes,idx,'xl/sharedStrings.xml',true);const strings=stringsDoc?elements(stringsDoc,'si').map(x=>textOf(x,'t')):[];
+ const data=await xmlOf(bytes,idx,target),rows=elements(data,'row');if(!rows.length||rows.length>MAX_ROWS+1)fail('请分批导出，每次最多5000条评价');
+ function cell(c){if(elements(c,'f').length)fail('不接受含公式的评价字段');const t=c.getAttribute('t')||'n';if(t==='inlineStr')return textOf(c,'t');const raw=textOf(c,'v');if(t==='s'){if(!/^\d+$/.test(raw)||Number(raw)>=strings.length)fail('共享文本索引无效');return strings[Number(raw)]}if(t==='e')return '';return raw}
+ const map=new Map(),seen=new Set();for(const c of elements(rows[0],'c')){const name=cell(c).trim(),i=colnum(c.getAttribute('r'));if(name&&allowed.has(name)){if(seen.has(name)||i<0)fail('重复或错误的表头');seen.add(name);map.set(i,name)}}
+ const missing=required.filter(k=>!seen.has(k));if(missing.length)fail('缺少官方字段：'+missing.join('、'));
+ const out=[];let invalid=0,duplicates=0;let inFile=new Map();
+ for(const r of rows.slice(1)){let fields={};for(const c of elements(r,'c')){const k=map.get(colnum(c.getAttribute('r')));if(k){if(Object.hasOwn(fields,k))fail('工作表存在重复字段');fields[k]=cell(c)}}
+ const record=normalize(fields);if(!record){invalid++;continue}
+ if(inFile.has(record.key)){duplicates++;inFile.delete(record.key)}inFile.set(record.key,record);
+ }
+ return {records:[...inFile.values()],invalid,duplicates};
+}
+function str(v,max=150){return typeof v==='string'?v.trim().slice(0,max):String(v??'').trim().slice(0,max)}
+function score(x){let s=str(x,30).replace(/星$/,'').trim();if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>=0.5&&n<=5?n:null}
+function dayOf(x){const s=str(x,60),m=/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?:\s|T|$)/.exec(s);let d;if(m){const date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');d=new Date(date+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===date?date:null}if(/^\d{4,6}(?:\.\d+)?$/.test(s)){const n=Number(s);if(n<30000||n>80000)return null;d=new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000);return d.toISOString().slice(0,10)}return null}
+const kinds=[
+ ['服务态度',/态度差|态度不好|不耐烦|服务差|服务不好|没礼貌|敷衍|不理|冷漠|怠慢|不友好|服务员.*(差|凶|骂)/],
+ ['等待与出餐',/等太久|等待太久|等待时间长|等待.{0,8}(过长|很久|太久)|等候时间长|等了|久等|上菜慢|出餐慢|催菜|排队|迟迟|等候|半小时|一小时|忘记上菜/],
+ ['菜品口味与品质',/难吃|不好吃|太咸|太甜|太油|口味差|冷了|凉了|没熟|不新鲜|变味|过期|异物|吃到头发|分量少|太少|菜品差/],
+ ['环境与卫生',/环境差|环境不好|脏|臭味|异味|油腻桌|桌子.*脏|卫生|蟑螂|苍蝇|吵|嘈杂|空调.*(热|冷)/],
+ ['价格与核销',/太贵|贵了|性价比低|乱收费|收费.*不合理|价格.*(贵|高)|团购.*(不能|不让|拒绝)|核销失败|多收|加价|退款/],
+ ['食安需优先核查',/食物中毒|拉肚子|呕吐|吃坏|过敏|异物|虫子|蟑螂|变质|发霉/]
+];
+const plans={'服务体验（分项低分）':['店长／服务主管','核实低分原因，检查服务流程并确认具体整改措施。'],'服务态度':['店长／服务主管','复盘服务过程，核实顾客反馈，明确改进动作与回访安排。'],'等待与出餐':['前厅／厨房主管','核对排队、下单和出餐时间，复盘高峰期排班及上菜协调。'],'菜品口味与品质':['厨师长','检查菜品标准、出品温度、分量和原料，记录纠正措施。'],'环境与卫生':['门店值班经理','现场检查卫生、设施和环境，安排整改复查。'],'价格与核销':['店长／收银负责人','核对价格公示、团购规则与核销流程，核实后解释处理。'],'食安需优先核查':['店长／食品安全负责人','优先核实食品安全问题，保留必要经营记录，按公司食品安全流程处置。'],'其他／人工判定':['店长','到商家后台查看原评价并人工确认问题及整改责任。']};
+function normalize(f){
+ const id=str(f['评价ID'],160),shop=str(f['评价门店'],180),shopId=str(f['门店美团ID'],160),p=str(f['平台'],40),platform=/点评/.test(p)?'大众点评':/美团/.test(p)?'美团':null,date=dayOf(f['评价时间']),stars=score(f['星级分']);
+ if(!id||!shop||!platform||!date||stars===null||id.length>=160||!/^[0-9A-Za-z_\-:.]+$/.test(id)||/^\d+(?:\.\d+)?[eE][+-]?\d+$/.test(id))return null;
+ const replyRaw=str(f['回复状态'],40),reply=/未回复|待回复|未回/.test(replyRaw)?'未回复':/已回复/.test(replyRaw)?'已回复':'未知';
+ const dimension={'菜品口味与品质':score(f['口味分']),'环境与卫生':score(f['环境分']),'服务体验（分项低分）':score(f['服务分'])};let categories=[];
+ // Raw review text is used only for in-memory keyword analysis, then discarded. Never render it.
+ if(stars<=4){const body=str(f['评价详情'],12000);for(const [k,re] of kinds)if(re.test(body))categories.push(k);for(const [k,n] of Object.entries(dimension))if(n!==null&&n<=3&&!categories.includes(k)&&!(k==='服务体验（分项低分）'&&categories.some(c=>c==='服务态度'||c==='等待与出餐')))categories.push(k);if(!categories.length)categories.push('其他／人工判定')}
+ const flag=/^(已投诉|投诉中|审核中|申诉中)$/.test(str(f['投诉状态'],50))?'平台投诉处理中':'';
+ const shopKey=shopId&&shopId!=='0'?shopId:shop;
+ return {key:JSON.stringify([platform,shopKey,id]),id,shop,shopKey,platform,date,stars,dimensions:dimension,reply,categories,flag};
+}
+// Generic public source contains no real data. Private copies may include minimized snapshots.
+const PRIVATE_SEED=null;
+let records=new Map(),tasks=new Map(),sourceMode='',currentPage=1,busy=false;
+function storeList(){
+ if(sourceMode==='file'&&PRIVATE_SEED)return PRIVATE_SEED.stores;
+ const m=new Map();for(const r of records.values())if(!m.has(r.shopKey))m.set(r.shopKey,{key:r.shopKey,name:r.shop,label:r.shop.match(/[（(]([^）)]+)[）)]$/)?.[1]||r.shop});
+ return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'zh-CN'));
+}
+function storeLabel(key){return storeList().find(s=>s.key===key)?.label||'未识别门店'}
+function storeRows(){return [...records.values()].filter(r=>r.shopKey===$('shop').value)}
+function storeTasks(){return [...tasks.values()].filter(t=>t.shopKey===$('shop').value)}
+function setShop(key){
+ if(!storeList().some(s=>s.key===key))return;
+ $('shop').value=key;options('platform',[...new Set(storeRows().map(r=>r.platform))].sort());$('platform').value='';$('reply').value='';$('threshold').value='3';currentPage=1;render()
+}
+function renderStoreTabs(){
+ const tabs=$('storeTabs');tabs.replaceChildren();for(const s of storeList()){const b=el('button',undefined,'store-module');b.type='button';b.dataset.storeKey=s.key;b.setAttribute('aria-pressed',String($('shop').value===s.key));b.title=s.name;b.append(el('b',s.label),el('small',[...records.values()].filter(r=>r.shopKey===s.key).length+' 条已导入'));b.onclick=()=>setShop(s.key);tabs.append(b)}
+ const active=storeList().find(s=>s.key===$('shop').value);$('activeStore').textContent=active?.label||'—';$('officialStore').textContent=active?'官方报表门店：'+active.name:'没有选中门店';
+}
+function loadSeed(confirmFirst=false){
+ if(!PRIVATE_SEED||busy)return;if(confirmFirst&&sourceMode&&!confirm('恢复预载快照将清除本次新增导入和整改任务，是否继续？'))return;
+ records=new Map(PRIVATE_SEED.records.map(r=>[r.key,JSON.parse(JSON.stringify(r))]));tasks.clear();sourceMode='file';freshFilters();render();
+ status('已恢复三店预载报表，共 '+records.size+' 条。后续可逐店追加官方 Excel；重复评价自动更新。');
+}
+const PAGE=25;
+function status(message,bad=false){$('status').textContent=message;$('status').className='status '+(bad?'error':'ok')}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function replace(id,node){$(id).replaceChildren(node)}
+function options(id,values){const n=$(id),old=n.value;n.replaceChildren(el('option','全部'));n.firstChild.value='';for(const v of values){const o=el('option',v);o.value=v;n.append(o)}if([...n.options].some(o=>o.value===old))n.value=old}
+function scoped(){return storeRows().filter(r=>!$('platform').value||r.platform===$('platform').value)}
+function selected(){return scoped().filter(r=>r.stars<=Number($('threshold').value)&&(!$('reply').value||r.reply===$('reply').value)).sort((a,b)=>b.date.localeCompare(a.date)||a.stars-b.stars)}
+function counts(list){const m=new Map();for(const r of list)for(const c of r.categories)m.set(c,(m.get(c)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'))}
+function table(headers){const t=el('table'),h=el('thead'),r=el('tr');for(const c of headers)r.append(el('th',c));h.append(r);t.append(h);const b=el('tbody');t.append(b);return [t,b]}
+function render(){
+ $('dash').hidden=sourceMode==='';if($('dash').hidden)return;renderStoreTabs();
+ const all=scoped(),rows=selected(),low=all.filter(r=>r.stars<=3),date=all.map(r=>r.date).sort();
+ $('scope').textContent=sourceMode==='demo'?'虚构样例 · 非真实评价':'官方导入 · 本机处理';
+ $('count').textContent=all.length;$('negative').textContent=low.length;$('unreplied').textContent=low.filter(r=>r.reply==='未回复').length;$('openTasks').textContent=storeTasks().filter(t=>t.state==='待处理').length;
+ $('dateRange').textContent=date.length?'当前导入记录日期：'+date[0]+' 至 '+date.at(-1):'当前筛选无匹配评价。';
+ const c=counts(rows.filter(r=>r.stars<=4));const cat=el('div'),adv=el('div');if(!c.length){cat.append(el('p','暂无可分类评价。','muted'));adv.append(el('p','暂无整改建议，不能据此认定门店无问题。','muted'))}else{
+ const max=Math.max(...c.map(x=>x[1]));for(const [name,n] of c){const row=el('div',undefined,'barrow');row.append(el('span',name));const bar=el('div',undefined,'bar'),fill=el('i');fill.style.width=(n/max*100)+'%';bar.append(fill);row.append(bar,el('b',String(n)));cat.append(row)}
+ for(const [name,n] of c.slice(0,4)){const p=el('p');p.style.margin='9px 0';p.append(el('b',name+' · '+n+'条'),el('br'),el('span',plans[name][0]+'：'+plans[name][1],'muted'));adv.append(p)}
+ if(c.some(x=>x[0]==='食安需优先核查'))adv.prepend(el('p','存在食安相关提示词，须优先人工核实，不代表已确认事故。','error'))}
+ replace('categories',cat);replace('advice',adv);
+ $('filteredCount').textContent='共 '+rows.length+' 条';const pages=Math.max(1,Math.ceil(rows.length/PAGE));currentPage=Math.min(pages,Math.max(1,currentPage));$('pageNumber').textContent=currentPage+' / '+pages;$('prev').disabled=currentPage===1;$('next').disabled=currentPage===pages;
+ const [t,b]=table(['时间 / 平台','门店','评价 ID','星级','可能问题','回复情况','整改']);
+ for(const r of rows.slice((currentPage-1)*PAGE,currentPage*PAGE)){const tr=el('tr');for(const value of [r.date+' / '+r.platform,r.shop,r.id,r.stars.toFixed(1)])tr.append(el('td',value,'wrap'));const col=el('td',undefined,'wrap');for(const k of r.categories)col.append(el('span',k,'tag'));if(!r.categories.length)col.append(el('span','—'));tr.append(col,el('td',r.reply+(r.flag?' · '+r.flag:''),'wrap'));
+ const td=el('td'),btn=el('button',tasks.has(r.key)?'已建任务':'建整改任务','smallbtn');btn.type='button';btn.disabled=tasks.has(r.key)||r.stars>4;btn.onclick=()=>createTask(r.key);td.append(btn);tr.append(td);b.append(tr)}
+ replace('reviews',rows.length?t:el('p','没有符合当前筛选的评价。','muted'));renderTasks();
+}
+function createTask(key){const r=records.get(key);if(!r||r.shopKey!==$('shop').value||tasks.has(key)||r.stars>4)return;const cat=r.categories.includes('食安需优先核查')?'食安需优先核查':r.categories[0]||'其他／人工判定';const due=new Date();due.setDate(due.getDate()+(cat==='食安需优先核查'?0:1));tasks.set(key,{key,shopKey:r.shopKey,date:r.date,shop:storeLabel(r.shopKey),officialShop:r.shop,platform:r.platform,stars:r.stars,categories:r.categories.join('、'),role:plans[cat][0],action:plans[cat][1],due:due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'),state:'待处理'});render()}
+function renderTasks(){const [t,b]=table(['门店','问题','负责人岗位','建议动作','计划日期','状态']);for(const task of storeTasks()){const tr=el('tr');for(const v of [task.shop,task.categories,task.role,task.action])tr.append(el('td',v,'wrap'));const date=el('input');date.type='date';date.value=task.due;date.onchange=()=>{if(dayOf(date.value))task.due=date.value};const cell=el('td');cell.append(date);tr.append(cell);const state=el('select');for(const v of ['待处理','已完成']){const opt=el('option',v);opt.value=v;state.append(opt)}state.value=task.state;state.onchange=()=>{task.state=state.value;render()};const c=el('td');c.append(state);tr.append(c);b.append(tr)}replace('tasks',storeTasks().length?t:el('p','本店尚未建立整改任务。','muted'));$('export').disabled=!storeTasks().length}
+function csvCell(v){let s=String(v??'');if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function exportCsv(){const localTasks=storeTasks();if(!localTasks.length)return;const cols=['平台','门店模块','官方门店名称','评价日期','星级','问题分类','责任岗位','整改建议','计划日期','处理状态'];const rows=[cols,...localTasks.map(t=>[t.platform,t.shop,t.officialShop,t.date,t.stars,t.categories,t.role,t.action,t.due,t.state])];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='智营整改清单-'+storeLabel($('shop').value).replace(/[^\p{L}\p{N}_-]/gu,'_')+'-'+(sourceMode==='demo'?'虚构演示':'本机导入')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function freshFilters(){const list=storeList(),n=$('shop'),old=n.value;n.replaceChildren();for(const s of list){const o=el('option',s.label);o.value=s.key;n.append(o)}if(list.some(s=>s.key===old))n.value=old;else if(list.length)n.value=list[0].key;options('platform',[...new Set(storeRows().map(r=>r.platform))].sort());$('platform').value='';$('reply').value='';$('threshold').value='3';currentPage=1}
+function merge(result){let added=0,duplicate=0;for(const r of result.records){if(records.has(r.key))duplicate++;else added++;records.set(r.key,r)}return {added,duplicate}}
+function clearAll(){records.clear();tasks.clear();sourceMode='';$('file').value='';$('dash').hidden=true;status('已清空本次数据。');}
+$('import').onclick=async()=>{if(busy)return;const file=$('file').files[0];if(!file){status('请先选择官方 Excel 文件。',true);return}if(sourceMode==='demo'&&!confirm('导入真实报表将清除全部虚构样例和演示任务，是否继续？'))return;busy=true;for(const id of ['import','clear','demo'])$(id).disabled=true;status('正在本机解析评价报表…');try{const result=await parseXlsx(file);if(!result.records.length)fail('没有有效评价记录，请核对筛选条件与文件表头');if(PRIVATE_SEED&&result.records.some(r=>!PRIVATE_SEED.stores.some(s=>s.key===r.shopKey)))fail('文件包含未配置门店，未导入任何记录');if(sourceMode==='demo'){records.clear();tasks.clear()}sourceMode='file';const m=merge(result);freshFilters();render();status('导入完成：新增 '+m.added+' 条，重复记录更新 '+(m.duplicate+result.duplicates)+' 条，跳过格式无效 '+result.invalid+' 条。')}catch(e){status('导入失败：'+(e instanceof Error?e.message:'无法读取表格')+'；已保留原有数据。',true)}finally{busy=false;for(const id of ['import','clear','demo'])$(id).disabled=false;$('file').value=''}}
+$('demo').onclick=()=>{if(busy)return;if(sourceMode&&!confirm('切换虚构样例会清除本次评价和任务，是否继续？'))return;records.clear();tasks.clear();sourceMode='demo';const samples=[['DEMO-01','虚构A店','点评','2026-12-29','2','上菜慢，等了很久','未回复'],['DEMO-02','虚构A店','美团','2026-12-28','2.5','菜品太咸','已回复'],['DEMO-03','虚构B店','大众点评','2026-12-27','1','服务态度差，桌子很脏','未回复'],['DEMO-04','虚构C店','美团','2026-12-27','5','服务不错','已回复']];for(const [id,shop,p,date,stars,body,reply] of samples){const r=normalize({'评价ID':id,'评价门店':shop,'门店美团ID':'0','平台':p,'评价时间':date,'星级分':stars,'评价详情':body,'回复状态':reply});records.set(r.key,r)}freshFilters();render();status('已载入4条虚构样例，非南珍真实经营数据。')}
+$('clear').onclick=()=>{if(busy)return;if(sourceMode&&!confirm('确认清空本次评价和任务？未下载的任务将丢失。'))return;clearAll()}
+$('shop').onchange=()=>setShop($('shop').value);for(const id of ['platform','threshold','reply'])$(id).onchange=()=>{currentPage=1;render()}
+$('prev').onclick=()=>{currentPage--;render()};$('next').onclick=()=>{currentPage++;render()};$('export').onclick=exportCsv;$('restoreSeed').onclick=()=>loadSeed(true);if(PRIVATE_SEED){$('restoreSeed').hidden=false;$('privateNotice').hidden=false;$('privateNotice').textContent='公司内部快照：本文件预载三家门店脱敏记录。请勿向外部分享。刷新恢复原始快照；本次追加评价和整改任务不自动保存，离开前请下载各店清单。';loadSeed(false)}else{$('privateNotice').hidden=false;$('privateNotice').textContent='本次导入与整改任务暂存于页面；关闭或刷新后清空，离开前记得下载清单。'}
+</script></body></html>
