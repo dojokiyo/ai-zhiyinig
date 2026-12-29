@@ -11,7 +11,11 @@ def synthetic(id,shop,shopid,platform,stars,body,reply='未回复',day='2026/12/
  return [d.get(k,'') for k in HEAD]
 def workbook(path,rows,header=HEAD):
  w=Workbook();s=w.active;s.append(header)
- for r in rows:s.append(r)
+ for r in rows:
+  s.append(r)
+  if header==HEAD:
+   c=s.cell(s.max_row,HEAD.index('评价门店')+1)
+   if isinstance(c.value,str) and c.value.startswith('='):c.data_type='s' # synthetic literal formula-like value, not a workbook formula
  w.save(path)
 def fits(page):
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
