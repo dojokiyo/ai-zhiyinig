@@ -1,0 +1,105 @@
+name: V6.0 operational acceptance
+on:
+  push:
+    branches: [dojo/v60-operations-acceptance]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright==1.62.0 openpyxl==3.1.5
+      - run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright,expect
+          from pathlib import Path
+          from openpyxl import Workbook
+          import json,tempfile
+          tmp=Path(tempfile.mkdtemp())
+          wb=Workbook(); ws=wb.active
+          ws.append(['评价时间','评价ID','评价门店','门店美团ID','平台','评价详情','星级分','口味分','环境分','服务分','回复状态'])
+          ws.append(['2026-12-02','sim-new','虚构门店0','synthetic-0','美团','测试服务慢',2,4,4,2,'未回复'])
+          fixture=tmp/'input.xlsx';wb.save(fixture)
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox'])
+              for width,height in [(1440,900),(390,844)]:
+                  context=b.new_context(viewport={'width':width,'height':height},accept_downloads=True)
+                  page=context.new_page();errors=[];requests=[]
+                  page.on('pageerror',lambda err:errors.append(str(err)))
+                  page.on('request',lambda req:requests.append(req.url) if req.url.startswith(('https:','http:')) else None)
+                  page.goto(Path('tests/operations-v60-synthetic.html').resolve().as_uri())
+                  expect(page.locator('#primary button')).to_have_count(6)
+                  expect(page.locator('#heading')).to_have_text('今日工作台')
+                  expect(page.locator('#reviewTotals')).to_contain_text('6')
+                  def module(name): page.locator('#primary').get_by_role('button',name=name,exact=True).click()
+                  def tab(name): page.locator('#secondary').get_by_role('tab',name=name,exact=True).click()
+                  def frame(): return page.frame_locator('iframe:not([hidden])')
+                  module('门店口碑')
+                  expect(page.locator('#secondary button')).to_have_count(3)
+                  expect(frame().locator('#count')).to_have_text('1')
+                  frame().get_by_role('button',name='建整改任务').first.click()
+                  expect(frame().locator('#openTasks')).to_have_text('1')
+                  tab('中华城店');expect(frame().locator('#count')).to_have_text('2');expect(frame().locator('#openTasks')).to_have_text('0')
+                  tab('望海店');expect(frame().locator('#count')).to_have_text('3')
+                  tab('省非遗馆店');expect(frame().locator('#openTasks')).to_have_text('1')
+                  frame().get_by_role('button',name='进入统一待办处理').click()
+                  expect(page.locator('#heading')).to_have_text('今日工作台')
+                  expect(page.locator('#shopFilter')).to_have_value('synthetic-0')
+                  page.get_by_role('button',name='分派／认领',exact=True).click()
+                  page.locator('#assigneeInput').fill('虚构值班经理')
+                  page.locator('#dueInput').fill('2030-01-01')
+                  page.get_by_role('button',name='确认分派',exact=True).click()
+                  expect(page.locator('table.work')).to_contain_text('待处理')
+                  page.get_by_role('button',name='提交整改',exact=True).click()
+                  page.locator('#resultInput').fill('虚构：检查出餐流程')
+                  page.get_by_role('button',name='提交验收',exact=True).click()
+                  expect(page.locator('table.work')).to_contain_text('待验收')
+                  page.get_by_role('button',name='验收',exact=True).click()
+                  page.locator('#acceptInput').fill('虚构：补充核查')
+                  page.get_by_role('button',name='退回整改',exact=True).click()
+                  expect(page.locator('table.work')).to_contain_text('待处理')
+                  page.get_by_role('button',name='提交整改',exact=True).click()
+                  page.locator('#resultInput').fill('虚构：复查并纠正')
+                  page.get_by_role('button',name='提交验收',exact=True).click()
+                  page.get_by_role('button',name='验收',exact=True).click()
+                  page.locator('#acceptInput').fill('虚构：已核查')
+                  page.get_by_role('button',name='验收通过',exact=True).click()
+                  expect(page.locator('table.work')).to_contain_text('已完成')
+                  module('门店口碑');expect(frame().locator('#openTasks')).to_have_text('0')
+                  expect(frame().locator('#tasks')).to_contain_text('已完成')
+                  module('今日工作台');tab('我的待办');expect(page.locator('table.work')).to_contain_text('已完成')
+                  with page.expect_download() as csv:
+                      page.locator('#exportCsv').click()
+                  txt=Path(csv.value.path()).read_text(encoding='utf-8-sig');assert '已完成' in txt and 'sim-0-0' not in txt
+                  with page.expect_download() as bk:
+                      page.locator('#downloadBackup').click()
+                  backup=tmp/('tasks'+str(width)+'.json');bk.value.save_as(backup)
+                  assert json.loads(backup.read_text())['tasks'][0]['state']=='已完成'
+                  page.reload();expect(page.locator('table.work')).to_contain_text('已完成')
+                  module('系统管理');tab('评价导入');expect(frame().locator('#file')).to_be_visible()
+                  frame().locator('#file').set_input_files(fixture);frame().locator('#import').click()
+                  expect(frame().locator('#status')).to_contain_text('新增 1 条')
+                  module('经营分析');expect(page.locator('.storeCards')).to_contain_text('2 条')
+                  tab('营收分析');expect(page.locator('#surface')).to_contain_text('未接入')
+                  module('客户与会员');expect(frame().locator('#title')).to_contain_text('客户档案')
+                  tab('企微数据（演示）');expect(frame().locator('#wecomMetrics')).to_be_visible()
+                  module('营销与活动');expect(frame().locator('#title')).to_contain_text('营销')
+                  module('系统管理');tab('任务备份')
+                  page.locator('#backupFile').set_input_files(backup);page.locator('#restoreBackup').click()
+                  expect(page.locator('#backupStatus')).to_contain_text('新增 0 条')
+                  assert not errors,errors
+                  assert not requests,requests
+                  print(f'PASS {width}: six modules, three shops, task create/assign/submit/return/approve, CSV, backup, reload, XLSX import, no network')
+                  context.close()
+                  c2=b.new_context(viewport={'width':width,'height':height})
+                  p2=c2.new_page();p2.goto(Path('tests/operations-v60-synthetic.html').resolve().as_uri())
+                  p2.locator('#primary').get_by_role('button',name='系统管理').click();p2.locator('#secondary').get_by_role('tab',name='任务备份').click()
+                  p2.locator('#backupFile').set_input_files(backup);p2.locator('#restoreBackup').click()
+                  expect(p2.locator('#backupStatus')).to_contain_text('新增 1 条')
+                  p2.locator('#primary').get_by_role('button',name='今日工作台').click();p2.locator('#secondary').get_by_role('tab',name='我的待办').click()
+                  expect(p2.locator('table.work')).to_contain_text('已完成')
+                  c2.close()
+              b.close()
+          PY
