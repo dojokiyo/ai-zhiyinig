@@ -1,5 +1,9 @@
-# Server-only scheduled endpoint. Built-in JWT verification disabled because this job
-# authenticates via a dedicated, random X-ZY-Sync-Token in the handler.
-[functions.wecom-sync]
+# Only the signed aggregate-only receiver is intended for future deployment.
+# Gateway JWT is disabled for this service-to-service endpoint; HMAC and strict scope checks are mandatory in the handler.
+[functions.wecom-ingest]
 verify_jwt = false
+entrypoint = "./functions/wecom-ingest/index.mjs"
+# Legacy hosted collector is disabled in source (410); leave it undeployed.
+[functions.wecom-sync]
+verify_jwt = true
 entrypoint = "./functions/wecom-sync/index.mjs"
