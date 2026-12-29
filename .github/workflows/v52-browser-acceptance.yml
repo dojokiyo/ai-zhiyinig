@@ -1,0 +1,30 @@
+name: V5.2 isolated browser acceptance
+on:
+  push:
+    branches:
+      - dojo/v52-browser-acceptance
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Public source checkout (exact commit, no credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch dojo/v52-browser-acceptance https://github.com/dojokiyo/ai-zhiyinig.git source
+          cd source
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned browser testing library
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          command -v google-chrome
+      - name: Execute unit and real-browser tests with mock API only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd source
+          node tests/wecom-dashboard.test.cjs
+          CHROME_PATH="$(command -v google-chrome)" python tests/wecom-dashboard.browser.py
