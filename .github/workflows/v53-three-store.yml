@@ -1,0 +1,24 @@
+name: V5.3 three-store browser acceptance
+on:
+  push:
+    branches: [dojo/v53-three-store-preview]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout public source only
+        run: |
+          git clone --depth 1 --branch dojo/v53-three-store-preview https://github.com/dojokiyo/ai-zhiyinig.git source
+          cd source
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.62.0 openpyxl==3.1.5
+          command -v google-chrome
+      - name: Verify three store modules with synthetic XLSX and seed
+        run: |
+          cd source
+          CHROME_PATH="$(command -v google-chrome)" python tests/reviews-three-store.browser.py
